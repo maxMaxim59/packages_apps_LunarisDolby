@@ -11,7 +11,7 @@ import org.lunaris.dolby.DolbyConstants.DsParam
 import java.util.UUID
 
 class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
-    EFFECT_TYPE_NULL, EFFECT_TYPE_DAP, priority, audioSession
+    UUID.fromString("ec7178ec-e5e1-4432-a3f4-4657e6795210"), EFFECT_TYPE_DAP, priority, audioSession
 ) {
 
     var dsOn: Boolean
