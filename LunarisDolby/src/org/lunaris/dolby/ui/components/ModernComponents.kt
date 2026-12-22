@@ -717,6 +717,50 @@ fun MiSoundScenarioSelector(
 }
 
 @Composable
+fun MiSoundOptionsCard(
+    surround3dEnabled: Boolean,
+    surroundLevel: Int,
+    vocalLevel: Int,
+    onSurround3dChange: (Boolean) -> Unit,
+    onSurroundLevelChange: (Int) -> Unit,
+    onVocalLevelChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModernSettingsCard(
+        title = stringResource(R.string.misound_options_title),
+        icon = Icons.Rounded.Movie,
+        modifier = modifier
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ModernSettingSwitch(
+                title = stringResource(R.string.misound_3d_surround),
+                subtitle = stringResource(R.string.misound_3d_surround_summary),
+                checked = surround3dEnabled,
+                onCheckedChange = onSurround3dChange,
+                icon = Icons.Rounded.AutoAwesome,
+                shape = groupedCardShape(first = true, last = false)
+            )
+            ModernSettingSlider(
+                title = stringResource(R.string.misound_surround_level),
+                value = surroundLevel,
+                onValueChange = { onSurroundLevelChange(it.roundToInt()) },
+                valueRange = 0f..100f,
+                steps = 19,
+                valueLabel = { "$it%" }
+            )
+            ModernSettingSlider(
+                title = stringResource(R.string.misound_vocal_level),
+                value = vocalLevel,
+                onValueChange = { onVocalLevelChange(it.roundToInt()) },
+                valueRange = 0f..100f,
+                steps = 19,
+                valueLabel = { "$it%" }
+            )
+        }
+    }
+}
+
+@Composable
 private fun MiSoundScenarioTile(
     title: String,
     icon: ImageVector,

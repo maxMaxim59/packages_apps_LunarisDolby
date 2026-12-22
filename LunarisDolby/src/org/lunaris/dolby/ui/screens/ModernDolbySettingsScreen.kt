@@ -61,6 +61,7 @@ import org.lunaris.dolby.ui.components.ExpressiveLoadingState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernIeqSelector
 import org.lunaris.dolby.ui.components.ModernProfileSelector
+import org.lunaris.dolby.ui.components.MiSoundOptionsCard
 import org.lunaris.dolby.ui.components.MiSoundScenarioSelector
 import org.lunaris.dolby.ui.components.NotificationListenerPermissionCard
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
@@ -205,15 +206,21 @@ private fun ModernDolbySettingsContent(
     } else {
         stringResource(R.string.dolby_audio_mode_misound)
     }
-    val activeEnabled = if (isDolbyMode) state.settings.enabled else true
+    val activeEnabled = if (isDolbyMode) {
+        state.settings.enabled
+    } else {
+        state.settings.masterEnabled
+    }
     val statusText = if (isDolbyMode) {
         if (state.settings.enabled && activeProfileName.isNotEmpty()) {
             stringResource(R.string.dolby_on_with_profile, activeProfileName)
         } else {
             stringResource(if (state.settings.enabled) R.string.dolby_on else R.string.dolby_off)
         }
-    } else {
+    } else if (state.settings.masterEnabled) {
         stringResource(R.string.dolby_audio_mode_on, activeEffect)
+    } else {
+        stringResource(R.string.dolby_audio_mode_off, activeEffect)
     }
 
     LazyColumn(
@@ -238,13 +245,7 @@ private fun ModernDolbySettingsContent(
             DolbyMainCard(
                 enabled = activeEnabled,
                 title = activeEffect,
-                onEnabledChange = {
-                    if (isDolbyMode) {
-                        viewModel.setDolbyEnabled(it)
-                    } else {
-                        viewModel.setAudioMode(AudioMode.DOLBY)
-                    }
-                },
+                onEnabledChange = { viewModel.setMasterEnabled(it) },
                 statusText = statusText,
                 outputDeviceText = outputDeviceText,
                 outputDeviceIcon = outputDeviceIcon,
@@ -269,6 +270,25 @@ private fun ModernDolbySettingsContent(
                 MiSoundScenarioSelector(
                     scenario = state.settings.miSoundScenario,
                     onScenarioChange = { viewModel.setMiSoundScenario(it) }
+                )
+            }
+        }
+
+        item(key = "misound_options") {
+            AnimatedVisibility(
+                visible = !isDolbyMode,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                MiSoundOptionsCard(
+                    surround3dEnabled = state.settings.miSound3dSurround,
+                    surroundLevel = state.settings.miSoundSurroundLevel,
+                    vocalLevel = state.settings.miSoundVocalLevel,
+                    onSurround3dChange = { viewModel.setMiSound3dSurround(it) },
+                    onSurroundLevelChange = { viewModel.setMiSoundSurroundLevel(it) },
+                    onVocalLevelChange = { viewModel.setMiSoundVocalLevel(it) }
                 )
             }
         }

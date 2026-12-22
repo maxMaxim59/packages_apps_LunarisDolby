@@ -56,8 +56,12 @@ data class DolbyProfile(
 
 data class DolbySettings(
     val enabled: Boolean = true,
+    val masterEnabled: Boolean = true,
     val audioMode: AudioMode = AudioMode.DOLBY,
     val miSoundScenario: MiSoundScenario = MiSoundScenario.MUSIC,
+    val miSound3dSurround: Boolean = false,
+    val miSoundSurroundLevel: Int = 0,
+    val miSoundVocalLevel: Int = 0,
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,

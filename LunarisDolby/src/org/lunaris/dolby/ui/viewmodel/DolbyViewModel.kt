@@ -78,8 +78,12 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 
                 val settings = DolbySettings(
                     enabled = enabled,
+                    masterEnabled = repository.isMasterEnabled(),
                     audioMode = audioMode,
                     miSoundScenario = miSoundScenario,
+                    miSound3dSurround = repository.getMiSound3dSurround(),
+                    miSoundSurroundLevel = repository.getMiSoundSurroundLevel(),
+                    miSoundVocalLevel = repository.getMiSoundVocalLevel(),
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
@@ -137,13 +141,13 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 repository.saveAudioMode(mode)
+                repository.saveMasterEnabled(true)
                 DolbyEffectService.setAudioMode(getApplication(), mode)
                 // The service applies the mode asynchronously on the main
                 // thread. Reading the Dolby state immediately afterwards
                 // used to show the stale pre-switch value (e.g. Dolby
                 // audibly on while the switch showed off), so poll until
                 // the published state matches the requested mode.
-                val expectedDolbyEnabled = mode == AudioMode.DOLBY
                 var attempts = 0
                 var settled = false
                 while (!settled && attempts < 10) {
@@ -152,11 +156,78 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     val state = uiState.value as? DolbyUiState.Success
                     settled = state != null &&
                         state.settings.audioMode == mode &&
-                        state.settings.enabled == expectedDolbyEnabled
+                        state.settings.masterEnabled &&
+                        (mode == AudioMode.MISOUND || state.settings.enabled)
                     attempts++
                 }
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting audio mode: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Hero switch: turns the selected engine off/on in place. It never
+     * changes the selected mode, so one tap off in Xiaomi Sound silences
+     * everything instead of handing over to Dolby.
+     */
+    fun setMasterEnabled(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMasterEnabled(enabled)
+                DolbyEffectService.setMasterEnabled(getApplication(), enabled)
+                var attempts = 0
+                var settled = false
+                while (!settled && attempts < 10) {
+                    delay(150)
+                    loadSettings()?.join()
+                    val state = uiState.value as? DolbyUiState.Success
+                    settled = state != null &&
+                        state.settings.masterEnabled == enabled &&
+                        (enabled || !state.settings.enabled)
+                    attempts++
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting master enabled: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSound3dSurround(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSound3dSurround(enabled)
+                DolbyEffectService.setMiSound3dSurround(getApplication(), enabled)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound 3D surround: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundSurroundLevel(level: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundSurroundLevel(level)
+                DolbyEffectService.setMiSoundSurroundLevel(getApplication(), level)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound surround level: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundVocalLevel(level: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundVocalLevel(level)
+                DolbyEffectService.setMiSoundVocalLevel(getApplication(), level)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound vocal level: ${e.message}")
             }
         }
     }

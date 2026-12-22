@@ -160,11 +160,33 @@ class DolbyEffectService : Service() {
                 ?.let { runCatching { AudioMode.valueOf(it) }.getOrNull() }
                 ?: AudioMode.DOLBY
             repository.saveAudioMode(mode)
+            // Tapping an engine tile selects it and turns it on.
+            repository.saveMasterEnabled(true)
+        } else if (intent?.action == ACTION_SET_MASTER_ENABLE) {
+            repository.saveMasterEnabled(
+                intent.getBooleanExtra(EXTRA_MASTER_ENABLE, true)
+            )
         } else if (intent?.action == ACTION_SET_MISOUND_SCENARIO) {
             val scenario = MiSoundScenario.fromValue(
                 intent.getIntExtra(EXTRA_MISOUND_SCENARIO, MiSoundScenario.MUSIC.value)
             )
             repository.saveMiSoundScenario(scenario)
+        } else if (intent?.action == ACTION_SET_MISOUND_OPTIONS) {
+            if (intent.hasExtra(EXTRA_MISOUND_3D_SURROUND)) {
+                repository.saveMiSound3dSurround(
+                    intent.getBooleanExtra(EXTRA_MISOUND_3D_SURROUND, false)
+                )
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_SURROUND_LEVEL)) {
+                repository.saveMiSoundSurroundLevel(
+                    intent.getIntExtra(EXTRA_MISOUND_SURROUND_LEVEL, 0)
+                )
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_VOCAL_LEVEL)) {
+                repository.saveMiSoundVocalLevel(
+                    intent.getIntExtra(EXTRA_MISOUND_VOCAL_LEVEL, 0)
+                )
+            }
         }
         try {
             repository.applySavedState()
@@ -225,11 +247,47 @@ class DolbyEffectService : Service() {
             context.startService(intent)
         }
 
+        fun setMasterEnabled(context: Context, enabled: Boolean) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MASTER_ENABLE)
+                .putExtra(EXTRA_MASTER_ENABLE, enabled)
+            context.startService(intent)
+        }
+
+        fun setMiSound3dSurround(context: Context, enabled: Boolean) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_3D_SURROUND, enabled)
+            context.startService(intent)
+        }
+
+        fun setMiSoundSurroundLevel(context: Context, level: Int) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_SURROUND_LEVEL, level)
+            context.startService(intent)
+        }
+
+        fun setMiSoundVocalLevel(context: Context, level: Int) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_VOCAL_LEVEL, level)
+            context.startService(intent)
+        }
+
         private const val ACTION_SET_AUDIO_MODE =
             "org.lunaris.dolby.action.SET_AUDIO_MODE"
         private const val EXTRA_AUDIO_MODE = "audio_mode"
         private const val ACTION_SET_MISOUND_SCENARIO =
             "org.lunaris.dolby.action.SET_MISOUND_SCENARIO"
         private const val EXTRA_MISOUND_SCENARIO = "misound_scenario"
+        private const val ACTION_SET_MASTER_ENABLE =
+            "org.lunaris.dolby.action.SET_MASTER_ENABLE"
+        private const val EXTRA_MASTER_ENABLE = "master_enable"
+        private const val ACTION_SET_MISOUND_OPTIONS =
+            "org.lunaris.dolby.action.SET_MISOUND_OPTIONS"
+        private const val EXTRA_MISOUND_3D_SURROUND = "misound_3d_surround"
+        private const val EXTRA_MISOUND_SURROUND_LEVEL = "misound_surround_level"
+        private const val EXTRA_MISOUND_VOCAL_LEVEL = "misound_vocal_level"
     }
 }

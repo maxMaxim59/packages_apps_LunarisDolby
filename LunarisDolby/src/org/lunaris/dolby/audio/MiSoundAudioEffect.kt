@@ -88,6 +88,27 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         return ok
     }
 
+    /**
+     * Applies the movie/surround options the blob exposes as direct
+     * parameters: 20 = 3D surround on/off, 16 = surround level,
+     * 17 = vocal level (both 0..100 in the Xiaomi client).
+     */
+    fun applySurroundSettings(
+        surround3d: Boolean,
+        surroundLevel: Int,
+        vocalLevel: Int
+    ): Boolean {
+        var ok = true
+        ok = setIntParam(PARAM_3D_SURROUND, if (surround3d) 1 else 0) && ok
+        ok = setIntParam(PARAM_SURROUND_LEVEL, surroundLevel.coerceIn(0, 100)) && ok
+        ok = setIntParam(PARAM_VOCAL_LEVEL, vocalLevel.coerceIn(0, 100)) && ok
+        Log.i(
+            TAG,
+            "MiSound surround applied=$ok 3d=$surround3d level=$surroundLevel vocal=$vocalLevel"
+        )
+        return ok
+    }
+
     private fun setIntParam(paramId: Int, value: Int): Boolean {
         return try {
             checkStatus(setParameter(paramId, value))
@@ -106,6 +127,9 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         private const val PARAM_MUSIC = 4
         private const val PARAM_MOVIE = 5
         private const val PARAM_SCENARIO = 15
+        private const val PARAM_SURROUND_LEVEL = 16
+        private const val PARAM_VOCAL_LEVEL = 17
+        private const val PARAM_3D_SURROUND = 20
 
         private val EFFECT_TYPE_MISOUND =
             UUID.fromString("5b8e36a5-144a-4c38-b1d7-0002a5d5c51b")

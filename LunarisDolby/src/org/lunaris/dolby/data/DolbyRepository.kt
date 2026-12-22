@@ -83,7 +83,7 @@ class DolbyRepository(
             if (effect == null || !effect.hasControl()) {
                 effect?.release()
                 miSoundEffect = createMiSoundEffect()
-            } else if (!effect.enabled && getAudioMode() == AudioMode.MISOUND) {
+            } else if (!effect.enabled && getAudioMode() == AudioMode.MISOUND && isMasterEnabled()) {
                 // Only revive MiSound in its own mode. Enabling it here in
                 // Dolby mode (this runs on every playback-config change)
                 // made the two engines fight over the global output.
@@ -124,42 +124,106 @@ class DolbyRepository(
             .apply()
     }
 
+    /**
+     * Master on/off for whichever engine is selected. The hero switch
+     * toggles this in both modes; tapping an engine tile re-enables it.
+     * Absent pref (upgrade): MiSound was always applied on, Dolby follows
+     * its old persisted flag.
+     */
+    fun isMasterEnabled(): Boolean {
+        if (defaultPrefs.contains(DolbyConstants.PREF_MASTER_ENABLE)) {
+            return defaultPrefs.getBoolean(DolbyConstants.PREF_MASTER_ENABLE, true)
+        }
+        return getAudioMode() == AudioMode.MISOUND ||
+            defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
+    }
+
+    fun saveMasterEnabled(enabled: Boolean) {
+        defaultPrefs.edit()
+            .putBoolean(DolbyConstants.PREF_MASTER_ENABLE, enabled)
+            .apply()
+    }
+
+    fun getMiSound3dSurround(): Boolean =
+        defaultPrefs.getBoolean(DolbyConstants.PREF_MISOUND_3D_SURROUND, false)
+
+    fun saveMiSound3dSurround(enabled: Boolean) {
+        defaultPrefs.edit()
+            .putBoolean(DolbyConstants.PREF_MISOUND_3D_SURROUND, enabled)
+            .apply()
+    }
+
+    fun getMiSoundSurroundLevel(): Int =
+        defaultPrefs.getInt(DolbyConstants.PREF_MISOUND_SURROUND_LEVEL, 0).coerceIn(0, 100)
+
+    fun saveMiSoundSurroundLevel(level: Int) {
+        defaultPrefs.edit()
+            .putInt(DolbyConstants.PREF_MISOUND_SURROUND_LEVEL, level.coerceIn(0, 100))
+            .apply()
+    }
+
+    fun getMiSoundVocalLevel(): Int =
+        defaultPrefs.getInt(DolbyConstants.PREF_MISOUND_VOCAL_LEVEL, 0).coerceIn(0, 100)
+
+    fun saveMiSoundVocalLevel(level: Int) {
+        defaultPrefs.edit()
+            .putInt(DolbyConstants.PREF_MISOUND_VOCAL_LEVEL, level.coerceIn(0, 100))
+            .apply()
+    }
+
     fun applyAudioMode() {
         val mode = getAudioMode()
         if (!enableMiSound) return
 
+        val masterEnabled = isMasterEnabled()
         val modeChanged = lastAppliedAudioMode != null && lastAppliedAudioMode != mode
 
         try {
             checkMiSoundEffect()
             if (mode == AudioMode.MISOUND) {
                 // Stop Dolby before handing the global output to MiSound.
+                // With the master switch off, MiSound stays off too and the
+                // user remains on the Xiaomi Sound selection.
                 safeSetDolbyEnabled(false)
-                miSoundEffect?.enabled = true
-                val scenario = getMiSoundScenario()
-                val applied = miSoundEffect?.applyScenario(scenario) == true
-                Log.i(MISOUND_TAG, "MiSound scenario applied: $scenario result=$applied")
+                miSoundEffect?.enabled = masterEnabled
+                if (masterEnabled) {
+                    val scenario = getMiSoundScenario()
+                    val applied = miSoundEffect?.applyScenario(scenario) == true
+                    Log.i(MISOUND_TAG, "MiSound scenario applied: $scenario result=$applied")
+                    miSoundEffect?.applySurroundSettings(
+                        surround3d = getMiSound3dSurround(),
+                        surroundLevel = getMiSoundSurroundLevel(),
+                        vocalLevel = getMiSoundVocalLevel()
+                    )
+                }
             } else {
                 miSoundEffect?.enabled = false
 
-                // A disabled DAP instance can keep a valid control handle but
-                // stop processing after a vendor effect hand-off. Recreate it
-                // on the return transition, just like the manual toggle does.
-                if (modeChanged || lastAppliedAudioMode == AudioMode.MISOUND) {
-                    try {
-                        dolbyEffect.release()
-                    } catch (e: Exception) {
-                        DolbyConstants.dlog(TAG, "Error releasing Dolby on mode switch: ${e.message}")
+                if (masterEnabled) {
+                    // A disabled DAP instance can keep a valid control handle but
+                    // stop processing after a vendor effect hand-off. Recreate it
+                    // on the return transition, just like the manual toggle does.
+                    if (modeChanged || lastAppliedAudioMode == AudioMode.MISOUND) {
+                        try {
+                            dolbyEffect.release()
+                        } catch (e: Exception) {
+                            DolbyConstants.dlog(TAG, "Error releasing Dolby on mode switch: ${e.message}")
+                        }
+                        dolbyEffect = createDolbyEffect()
                     }
-                    dolbyEffect = createDolbyEffect()
+                    safeSetDolbyEnabled(true)
+                    restoreSavedProfileIfNeeded()
+                } else {
+                    safeSetDolbyEnabled(false)
                 }
-                safeSetDolbyEnabled(true)
-                restoreSavedProfileIfNeeded()
             }
             defaultPrefs.edit()
-                .putBoolean(DolbyConstants.PREF_ENABLE, mode == AudioMode.DOLBY)
+                .putBoolean(
+                    DolbyConstants.PREF_ENABLE,
+                    mode == AudioMode.DOLBY && masterEnabled
+                )
                 .apply()
-            Log.i(MISOUND_TAG, "Audio mode applied: $mode")
+            Log.i(MISOUND_TAG, "Audio mode applied: $mode master=$masterEnabled")
             lastAppliedAudioMode = mode
         } catch (e: Exception) {
             Log.w(MISOUND_TAG, "Unable to apply audio mode $mode: ${e.message}")
