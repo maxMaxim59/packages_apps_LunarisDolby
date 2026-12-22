@@ -88,6 +88,9 @@ fun MainPagerScreen(
     LaunchedEffect(pagerState.settledPage) {
         if (pagerState.settledPage == 1) {
             equalizerViewModel.loadEqualizer()
+            // Refresh the shared mode/settings so the Equalizer page shows
+            // Dolby or Xiaomi Sound content matching the Home selection.
+            dolbyViewModel.loadSettings()
         }
     }
 
@@ -105,6 +108,7 @@ fun MainPagerScreen(
                     )
                     1 -> ModernEqualizerScreen(
                         viewModel = equalizerViewModel,
+                        dolbyViewModel = dolbyViewModel,
                         navController = navController,
                         bottomPadding = toolbarBottomPadding,
                     )

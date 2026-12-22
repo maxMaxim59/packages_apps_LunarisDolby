@@ -61,9 +61,6 @@ import org.lunaris.dolby.ui.components.ExpressiveLoadingState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernIeqSelector
 import org.lunaris.dolby.ui.components.ModernProfileSelector
-import org.lunaris.dolby.ui.components.MiSoundAdvancedCard
-import org.lunaris.dolby.ui.components.MiSoundEqCard
-import org.lunaris.dolby.ui.components.MiSoundOptionsCard
 import org.lunaris.dolby.ui.components.MiSoundScenarioSelector
 import org.lunaris.dolby.ui.components.NotificationListenerPermissionCard
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
@@ -261,74 +258,14 @@ private fun ModernDolbySettingsContent(
             )
         }
 
-        item(key = "misound_scenario") {
-            AnimatedVisibility(
-                visible = !isDolbyMode,
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
-            ) {
+        // Only the MiSound profiles stay on Home; its options/EQ live on
+        // the Equalizer page. Emitting no item at all in Dolby mode avoids
+        // the empty spacing an invisible AnimatedVisibility would leave.
+        if (!isDolbyMode) {
+            item(key = "misound_scenario") {
                 MiSoundScenarioSelector(
                     scenario = state.settings.miSoundScenario,
                     onScenarioChange = { viewModel.setMiSoundScenario(it) }
-                )
-            }
-        }
-
-        item(key = "misound_options") {
-            AnimatedVisibility(
-                visible = !isDolbyMode,
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
-            ) {
-                MiSoundOptionsCard(
-                    surround3dEnabled = state.settings.miSound3dSurround,
-                    surroundLevel = state.settings.miSoundSurroundLevel,
-                    vocalLevel = state.settings.miSoundVocalLevel,
-                    onSurround3dChange = { viewModel.setMiSound3dSurround(it) },
-                    onSurroundLevelChange = { viewModel.setMiSoundSurroundLevel(it) },
-                    onVocalLevelChange = { viewModel.setMiSoundVocalLevel(it) }
-                )
-            }
-        }
-
-        item(key = "misound_eq") {
-            AnimatedVisibility(
-                visible = !isDolbyMode,
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
-            ) {
-                MiSoundEqCard(
-                    gainsTenths = state.settings.miSoundEqGains,
-                    onBandGainChange = { index, gain ->
-                        viewModel.setMiSoundEqBand(index, gain)
-                    }
-                )
-            }
-        }
-
-        item(key = "misound_advanced") {
-            AnimatedVisibility(
-                visible = !isDolbyMode,
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
-            ) {
-                MiSoundAdvancedCard(
-                    hifiEnabled = state.settings.miSoundHifi,
-                    headsetType = state.settings.miSoundHeadsetType,
-                    earsEnabled = state.settings.miSoundEarsEnabled,
-                    earsExample = state.settings.miSoundEarsExample,
-                    onHifiChange = { viewModel.setMiSoundHifi(it) },
-                    onHeadsetTypeChange = { viewModel.setMiSoundHeadsetType(it) },
-                    onEarsEnabledChange = { viewModel.setMiSoundEarsEnabled(it) },
-                    onEarsExampleChange = { viewModel.setMiSoundEarsExample(it) }
                 )
             }
         }

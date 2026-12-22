@@ -132,8 +132,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
+import org.lunaris.dolby.domain.models.AudioMode
 import org.lunaris.dolby.domain.models.BandGain
 import org.lunaris.dolby.domain.models.BandMode
+import org.lunaris.dolby.domain.models.DolbySettings
+import org.lunaris.dolby.domain.models.DolbyUiState
 import org.lunaris.dolby.domain.models.EqualizerPreset
 import org.lunaris.dolby.domain.models.EqualizerUiState
 import org.lunaris.dolby.ui.components.CompactFrequencyResponseCurve
@@ -143,10 +146,14 @@ import org.lunaris.dolby.ui.components.ExpressiveEmptyState
 import org.lunaris.dolby.ui.components.ExpressiveErrorState
 import org.lunaris.dolby.ui.components.ExpressiveLoadingState
 import org.lunaris.dolby.ui.components.InteractiveFrequencyResponseCurve
+import org.lunaris.dolby.ui.components.MiSoundAdvancedCard
+import org.lunaris.dolby.ui.components.MiSoundEqCard
+import org.lunaris.dolby.ui.components.MiSoundOptionsCard
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernSettingsCard
 import org.lunaris.dolby.ui.components.expressivePress
 import org.lunaris.dolby.ui.components.groupedItemShape
+import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
 import org.lunaris.dolby.utils.HapticFeedbackHelper
 import org.lunaris.dolby.utils.rememberHapticFeedback
@@ -162,10 +169,24 @@ enum class EqualizerViewMode {
 @Composable
 fun ModernEqualizerScreen(
     viewModel: EqualizerViewModel,
+    dolbyViewModel: DolbyViewModel,
     navController: NavController,
     bottomPadding: Dp = 0.dp,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val dolbyUiState by dolbyViewModel.uiState.collectAsStateWithLifecycle()
+
+    // The second page mirrors the engine selected on Home: Xiaomi Sound
+    // options/EQ/advanced here, Dolby equalizer below as before.
+    val miSoundSettings = (dolbyUiState as? DolbyUiState.Success)?.settings
+    if (miSoundSettings?.audioMode == AudioMode.MISOUND) {
+        MiSoundEqualizerContent(
+            settings = miSoundSettings,
+            viewModel = dolbyViewModel,
+            bottomPadding = bottomPadding
+        )
+        return
+    }
     val scrollState = rememberScrollState()
     val showTitle by remember { derivedStateOf { scrollState.value > 72 } }
     val isScrolled by remember { derivedStateOf { scrollState.value > 8 } }
@@ -358,6 +379,58 @@ fun ModernEqualizerScreen(
         AutoEqSelectionDialog(
             viewModel = viewModel,
             onDismiss = { showAutoEqDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun MiSoundEqualizerContent(
+    settings: DolbySettings,
+    viewModel: DolbyViewModel,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 16.dp + bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        DolbyPageHeading(
+            title = stringResource(R.string.misound_eq_title),
+            subtitle = stringResource(R.string.dolby_equalizer_summary),
+            badgeText = stringResource(R.string.dolby_audio_mode_misound),
+            badgeIcon = Icons.Rounded.GraphicEq,
+        )
+
+        MiSoundOptionsCard(
+            surround3dEnabled = settings.miSound3dSurround,
+            surroundLevel = settings.miSoundSurroundLevel,
+            vocalLevel = settings.miSoundVocalLevel,
+            onSurround3dChange = { viewModel.setMiSound3dSurround(it) },
+            onSurroundLevelChange = { viewModel.setMiSoundSurroundLevel(it) },
+            onVocalLevelChange = { viewModel.setMiSoundVocalLevel(it) }
+        )
+
+        MiSoundEqCard(
+            gainsTenths = settings.miSoundEqGains,
+            onBandGainChange = { index, gain ->
+                viewModel.setMiSoundEqBand(index, gain)
+            }
+        )
+
+        MiSoundAdvancedCard(
+            hifiEnabled = settings.miSoundHifi,
+            headsetType = settings.miSoundHeadsetType,
+            earsEnabled = settings.miSoundEarsEnabled,
+            earsExample = settings.miSoundEarsExample,
+            onHifiChange = { viewModel.setMiSoundHifi(it) },
+            onHeadsetTypeChange = { viewModel.setMiSoundHeadsetType(it) },
+            onEarsEnabledChange = { viewModel.setMiSoundEarsEnabled(it) },
+            onEarsExampleChange = { viewModel.setMiSoundEarsExample(it) }
         )
     }
 }
