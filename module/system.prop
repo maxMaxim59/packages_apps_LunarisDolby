@@ -1,0 +1,5 @@
+# MiSound vendor configuration
+ro.vendor.audio.scenario.support=true
+ro.vendor.audio.sfx.speaker=true
+ro.vendor.audio.sfx.spk.movie=true
+ro.vendor.audio.soundfx.type=mi

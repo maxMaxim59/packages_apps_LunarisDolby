@@ -61,12 +61,12 @@ jobs:
           mkdir -p dist
           bash tools/build-module.sh \
             LunarisDolby/build/outputs/apk/release/LunarisDolby-release.apk \
-            dist/v4a_lunaris_dolby_sweet-v1.3.zip
+            dist/v4a_lunaris_dolby_sweet-v1.4.zip
 
       - name: Upload APK and Magisk module
         uses: actions/upload-artifact@v4
         with:
-          name: LunarisDolby-v1.3
+          name: LunarisDolby-v1.4
           path: |
             LunarisDolby/build/outputs/apk/release/*.apk
             dist/*.zip
