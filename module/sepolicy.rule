@@ -1,0 +1,10 @@
+get_prop(audioserver, vendor_audio_prop)
+allow hal_audio_default hal_audio_default process execmem
+allow audioserver audioserver process execmem
+allow audioserver unlabeled file { getattr open read write }
+allow hal_audio_default unlabeled file { getattr open read write }
+allow audioserver vendor_file file { getattr open read map execute }
+allow hal_audio_default vendor_file file { getattr open read map execute }
+allow audioserver vendor_configs_file file { getattr open read map }
+allow hal_audio_default vendor_configs_file file { getattr open read map }
+allow hal_audio_default system_data_file file { getattr open read }

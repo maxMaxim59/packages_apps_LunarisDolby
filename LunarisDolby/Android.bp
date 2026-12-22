@@ -37,6 +37,7 @@ android_app {
     required: [
         "preinstalled-packages-platform-dolby.xml",
         "privapp-permissions-dolby.xml",
+        "hiddenapi-whitelist-lunarisdolby.xml",
     ],
 
     optimize: {
@@ -55,5 +56,12 @@ prebuilt_etc {
     name: "privapp-permissions-dolby.xml",
     src: "privapp-permissions-dolby.xml",
     sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "hiddenapi-whitelist-lunarisdolby.xml",
+    src: "hiddenapi-whitelist-lunarisdolby.xml",
+    sub_dir: "sysconfig",
     system_ext_specific: true,
 }

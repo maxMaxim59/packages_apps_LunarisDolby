@@ -1,0 +1,5 @@
+dist/
+LunarisDolby/build/
+LunarisDolby/.gradle/
+LunarisDolby/release.jks
+LunarisDolby/stubs.jar
