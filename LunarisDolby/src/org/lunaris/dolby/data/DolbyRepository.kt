@@ -21,11 +21,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class DolbyRepository(private val context: Context) : AutoCloseable {
+class DolbyRepository(
+    private val context: Context,
+    private val enableMiSound: Boolean = false
+) : AutoCloseable {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private var dolbyEffect = createDolbyEffect()
-    private var miSoundEffect = createMiSoundEffect()
+    private var miSoundEffect = if (enableMiSound) createMiSoundEffect() else null
     
     private val defaultPrefs = context.getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
     private val presetsPrefs = context.getSharedPreferences(DolbyConstants.PREF_FILE_PRESETS, Context.MODE_PRIVATE)
@@ -70,7 +73,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     private fun checkMiSoundEffect() {
-        if (isReleased) return
+        if (isReleased || !enableMiSound) return
 
         try {
             val effect = miSoundEffect
