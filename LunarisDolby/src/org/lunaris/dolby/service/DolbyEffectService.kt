@@ -20,6 +20,7 @@ import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.data.DeviceStateManager
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.domain.models.AudioMode
 
 class DolbyEffectService : Service() {
 
@@ -66,6 +67,7 @@ class DolbyEffectService : Service() {
         super.onCreate()
         repository = DolbyRepository(this, enableMiSound = true)
         deviceStateManager = DeviceStateManager(this)
+        repository.applyAudioMode()
         val currentDevice = getCurrentOutputDevice()
         if (currentDevice != null) {
             previousActiveDevice = currentDevice
@@ -152,6 +154,12 @@ class DolbyEffectService : Service() {
         "name=$productName,type=$type,id=$id,address=$address,isSink=$isSink"
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_SET_AUDIO_MODE) {
+            val mode = intent.getStringExtra(EXTRA_AUDIO_MODE)
+                ?.let { runCatching { AudioMode.valueOf(it) }.getOrNull() }
+                ?: AudioMode.DOLBY
+            repository.saveAudioMode(mode)
+        }
         repository.applySavedState()
         return START_STICKY
     }
@@ -189,5 +197,16 @@ class DolbyEffectService : Service() {
             val intent = Intent(context, DolbyEffectService::class.java)
             context.stopService(intent)
         }
+
+        fun setAudioMode(context: Context, mode: AudioMode) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_AUDIO_MODE)
+                .putExtra(EXTRA_AUDIO_MODE, mode.name)
+            context.startService(intent)
+        }
+
+        private const val ACTION_SET_AUDIO_MODE =
+            "org.lunaris.dolby.action.SET_AUDIO_MODE"
+        private const val EXTRA_AUDIO_MODE = "audio_mode"
     }
 }

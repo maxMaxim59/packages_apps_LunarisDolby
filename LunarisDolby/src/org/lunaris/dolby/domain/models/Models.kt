@@ -17,6 +17,11 @@ enum class BandMode(val value: String, val displayName: String, val bandCount: I
     }
 }
 
+enum class AudioMode {
+    DOLBY,
+    MISOUND
+}
+
 data class DolbyProfile(
     val id: Int,
     val nameResId: Int
@@ -24,6 +29,7 @@ data class DolbyProfile(
 
 data class DolbySettings(
     val enabled: Boolean = true,
+    val audioMode: AudioMode = AudioMode.DOLBY,
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,

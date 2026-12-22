@@ -91,6 +91,36 @@ class DolbyRepository(
         }
     }
 
+    fun getAudioMode(): AudioMode {
+        return when (defaultPrefs.getString(DolbyConstants.PREF_AUDIO_MODE, AudioMode.DOLBY.name)) {
+            AudioMode.MISOUND.name -> AudioMode.MISOUND
+            else -> AudioMode.DOLBY
+        }
+    }
+
+    fun saveAudioMode(mode: AudioMode) {
+        defaultPrefs.edit()
+            .putString(DolbyConstants.PREF_AUDIO_MODE, mode.name)
+            .apply()
+    }
+
+    fun applyAudioMode() {
+        val mode = getAudioMode()
+        if (!enableMiSound) return
+
+        try {
+            checkMiSoundEffect()
+            miSoundEffect?.enabled = mode == AudioMode.MISOUND
+            dolbyEffect.dsOn = mode == AudioMode.DOLBY
+            defaultPrefs.edit()
+                .putBoolean(DolbyConstants.PREF_ENABLE, mode == AudioMode.DOLBY)
+                .apply()
+            Log.i(MISOUND_TAG, "Audio mode applied: $mode")
+        } catch (e: Exception) {
+            Log.w(MISOUND_TAG, "Unable to apply audio mode $mode: ${e.message}")
+        }
+    }
+
     private fun checkEffect() {
         if (isReleased) {
             DolbyConstants.dlog(TAG, "Repository released, skipping effect check")
@@ -164,6 +194,9 @@ class DolbyRepository(
     fun applySavedState() {
         checkEffect()
         checkMiSoundEffect()
+        if (enableMiSound) {
+            applyAudioMode()
+        }
         val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
         dolbyEffect.dsOn = enabled
         if (enabled) {

@@ -72,9 +72,11 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 val enabled = repository.getDolbyEnabled()
                 val profile = repository.getCurrentProfile()
                 val bandMode = repository.getBandMode()
+                val audioMode = repository.getAudioMode()
                 
                 val settings = DolbySettings(
                     enabled = enabled,
+                    audioMode = audioMode,
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
@@ -124,6 +126,18 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 loadSettings()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting Dolby enabled: ${e.message}")
+            }
+        }
+    }
+
+    fun setAudioMode(mode: AudioMode) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveAudioMode(mode)
+                DolbyEffectService.setAudioMode(getApplication(), mode)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting audio mode: ${e.message}")
             }
         }
     }

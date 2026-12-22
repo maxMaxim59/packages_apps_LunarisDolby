@@ -43,9 +43,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -98,6 +100,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
+import org.lunaris.dolby.domain.models.AudioMode
 import org.lunaris.dolby.utils.HapticFeedbackHelper
 import org.lunaris.dolby.utils.rememberHapticFeedback
 import kotlin.math.roundToInt
@@ -363,6 +366,7 @@ fun DolbyLogo(
 @Composable
 fun DolbyMainCard(
     enabled: Boolean,
+    title: String = "",
     onEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     statusText: String? = null,
@@ -538,7 +542,7 @@ fun DolbyMainCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.dolby_enable),
+                        text = title.ifEmpty { stringResource(R.string.dolby_enable) },
                         style = MaterialTheme.typography.headlineSmallEmphasized,
                     )
                     val statusMotionScheme = MaterialTheme.motionScheme
@@ -625,6 +629,91 @@ fun DolbyMainCard(
                         }
                     },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun AudioModeSelector(
+    mode: AudioMode,
+    onModeChange: (AudioMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModernSettingsCard(
+        title = stringResource(R.string.dolby_audio_mode_title),
+        icon = Icons.Rounded.GraphicEq,
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            AudioModeTile(
+                mode = AudioMode.DOLBY,
+                selected = mode == AudioMode.DOLBY,
+                title = stringResource(R.string.dolby_audio_mode_dolby),
+                icon = Icons.Rounded.AutoAwesome,
+                onClick = { onModeChange(AudioMode.DOLBY) },
+                modifier = Modifier.weight(1f)
+            )
+            AudioModeTile(
+                mode = AudioMode.MISOUND,
+                selected = mode == AudioMode.MISOUND,
+                title = stringResource(R.string.dolby_audio_mode_misound),
+                icon = Icons.Rounded.GraphicEq,
+                onClick = { onModeChange(AudioMode.MISOUND) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AudioModeTile(
+    mode: AudioMode,
+    selected: Boolean,
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier.semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(24.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        contentColor = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(icon, contentDescription = null)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    modifier = Modifier.weight(1f)
+                )
+                if (selected) {
+                    Icon(Icons.Rounded.Check, contentDescription = null)
+                }
             }
         }
     }

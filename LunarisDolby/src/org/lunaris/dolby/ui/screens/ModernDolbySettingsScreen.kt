@@ -48,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.DolbyUiState
+import org.lunaris.dolby.domain.models.AudioMode
+import org.lunaris.dolby.ui.components.AudioModeSelector
 import org.lunaris.dolby.ui.components.AppProfileSettingsCard
 import org.lunaris.dolby.ui.components.CreditsDialog
 import org.lunaris.dolby.ui.components.DolbyMainCard
@@ -200,6 +202,13 @@ private fun ModernDolbySettingsContent(
         if (state.isOnSpeaker) R.string.dolby_output_speaker else R.string.dolby_output_headphones
     )
     val outputDeviceIcon = if (state.isOnSpeaker) Icons.Rounded.Speaker else Icons.Rounded.Headphones
+    val isDolbyMode = state.settings.audioMode == AudioMode.DOLBY
+    val activeEffect = if (isDolbyMode) {
+        stringResource(R.string.dolby_audio_mode_dolby)
+    } else {
+        stringResource(R.string.dolby_audio_mode_misound)
+    }
+    val activeEnabled = if (isDolbyMode) state.settings.enabled else true
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -221,11 +230,25 @@ private fun ModernDolbySettingsContent(
 
         item(key = "hero") {
             DolbyMainCard(
-                enabled = state.settings.enabled,
-                onEnabledChange = { viewModel.setDolbyEnabled(it) },
+                enabled = activeEnabled,
+                title = activeEffect,
+                onEnabledChange = {
+                    if (isDolbyMode) {
+                        viewModel.setDolbyEnabled(it)
+                    } else {
+                        viewModel.setAudioMode(AudioMode.DOLBY)
+                    }
+                },
                 statusText = statusText,
                 outputDeviceText = outputDeviceText,
                 outputDeviceIcon = outputDeviceIcon,
+            )
+        }
+
+        item(key = "audio_mode") {
+            AudioModeSelector(
+                mode = state.settings.audioMode,
+                onModeChange = { viewModel.setAudioMode(it) }
             )
         }
 
@@ -235,7 +258,7 @@ private fun ModernDolbySettingsContent(
 
         item(key = "profile_selector") {
             AnimatedVisibility(
-                visible = state.settings.enabled,
+                visible = isDolbyMode && state.settings.enabled,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
                     expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
@@ -250,7 +273,7 @@ private fun ModernDolbySettingsContent(
 
         item(key = "ieq_selector") {
             AnimatedVisibility(
-                visible = state.settings.enabled && state.settings.currentProfile != 0,
+                visible = isDolbyMode && state.settings.enabled && state.settings.currentProfile != 0,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
                     expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
@@ -265,7 +288,7 @@ private fun ModernDolbySettingsContent(
 
         item(key = "app_profiles") {
             AnimatedVisibility(
-                visible = state.settings.enabled,
+                visible = isDolbyMode && state.settings.enabled,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
                     expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
