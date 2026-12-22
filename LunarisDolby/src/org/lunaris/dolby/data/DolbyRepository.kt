@@ -61,9 +61,11 @@ class DolbyRepository(
         var effect: MiSoundAudioEffect? = null
         return try {
             effect = MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0)
-            effect.enabled = true
-            Log.i(MISOUND_TAG, "MiSound effect created and enabled")
-            DolbyConstants.dlog(TAG, "MiSound effect created and enabled")
+            // Do not force-enable here: the caller applies the persisted
+            // audio mode right after (re)creation, so a fresh handle must
+            // not briefly trump an active Dolby session.
+            Log.i(MISOUND_TAG, "MiSound effect created")
+            DolbyConstants.dlog(TAG, "MiSound effect created")
             effect
         } catch (e: Exception) {
             effect?.release()
@@ -81,7 +83,10 @@ class DolbyRepository(
             if (effect == null || !effect.hasControl()) {
                 effect?.release()
                 miSoundEffect = createMiSoundEffect()
-            } else if (!effect.enabled) {
+            } else if (!effect.enabled && getAudioMode() == AudioMode.MISOUND) {
+                // Only revive MiSound in its own mode. Enabling it here in
+                // Dolby mode (this runs on every playback-config change)
+                // made the two engines fight over the global output.
                 effect.enabled = true
             }
         } catch (e: Exception) {
@@ -132,7 +137,7 @@ class DolbyRepository(
                 safeSetDolbyEnabled(false)
                 miSoundEffect?.enabled = true
                 val scenario = getMiSoundScenario()
-                val applied = miSoundEffect?.setScenario(scenario.value) == true
+                val applied = miSoundEffect?.applyScenario(scenario) == true
                 Log.i(MISOUND_TAG, "MiSound scenario applied: $scenario result=$applied")
             } else {
                 miSoundEffect?.enabled = false
@@ -280,8 +285,12 @@ class DolbyRepository(
         return try {
             dolbyEffect.dsOn
         } catch (e: Exception) {
+            // The vendor DAP blob rejects reads while hand-off from MiSound
+            // is in flight. The persisted flag is maintained by
+            // applyAudioMode()/setDolbyEnabled(), so fall back to it rather
+            // than reporting "off" while Dolby is audibly processing.
             DolbyConstants.dlog(TAG, "Error getting Dolby enabled state: ${e.message}")
-            false
+            defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
         }
     }
 

@@ -6,16 +6,23 @@
 package org.lunaris.dolby.audio
 
 import android.media.audiofx.AudioEffect
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import android.util.Log
+import org.lunaris.dolby.domain.models.MiSoundScenario
 import java.util.UUID
 
 /**
- * Minimal wrapper for the vendor MiSound effect.
+ * Wrapper for the vendor MiSound effect.
  *
- * MiSound's parameter protocol is vendor-specific and is intentionally not
- * exposed here yet. This wrapper only creates and enables the effect so the
- * vendor implementation can participate in the global output session.
+ * The blob does not take scenarios through AudioEffect.command(): in
+ * libmisoundfx.so the command jump table (MiSound_command) treats command
+ * 10 as a no-op. Scenarios are selected with setParameter() instead:
+ *
+ *  - 25 = native effect enable (paired with the framework enable state)
+ *  - 15 = scenario (1 music, 2 movie/video, 3 vocal, 4 smart/auto)
+ *  - 3  = mode (0 music, 1 movie)
+ *  - 4  = music on/off, 5 = movie on/off (consulted by MiSound_updateState)
+ *
+ * Parameter ids/values match HyperOS' android.media.audiofx.MiSound.
  */
 class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     EFFECT_TYPE_NULL,
@@ -24,28 +31,83 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     audioSession
 ) {
     /**
-     * MiSound consumes Android's standard SET_AUDIO_MODE effect command.
-     * The vendor blob maps MUSIC/MOVIE/GAME to its scenario state.
+     * Keep the framework enable state and the blob's own enable flag in
+     * sync. On blobs without parameter 25 this is a harmless no-op (the
+     * parameter dispatch returns success) and the framework
+     * EFFECT_CMD_ENABLE path drives processing, as before.
      */
-    fun setScenario(scenario: Int): Boolean {
+    override fun setEnabled(enabled: Boolean): Int {
+        if (!enabled) {
+            var failure: RuntimeException? = null
+            try {
+                checkStatus(super.setEnabled(false))
+            } catch (e: RuntimeException) {
+                failure = e
+            }
+            try {
+                checkStatus(setParameter(PARAM_ENABLE, 0))
+            } catch (e: RuntimeException) {
+                if (failure == null) {
+                    failure = e
+                } else if (failure !== e) {
+                    failure.addSuppressed(e)
+                }
+            }
+            failure?.let { throw it }
+            return SUCCESS
+        }
+
+        checkStatus(setParameter(PARAM_ENABLE, 1))
+        val status = try {
+            super.setEnabled(true)
+        } catch (e: RuntimeException) {
+            try {
+                checkStatus(setParameter(PARAM_ENABLE, 0))
+            } catch (_: RuntimeException) {
+            }
+            throw e
+        }
+        if (status != SUCCESS) {
+            try {
+                checkStatus(setParameter(PARAM_ENABLE, 0))
+            } catch (_: RuntimeException) {
+            }
+            throw IllegalStateException("Framework MiSound enable failed: $status")
+        }
+        return SUCCESS
+    }
+
+    /** Applies a scenario through the blob's real parameter protocol. */
+    fun applyScenario(scenario: MiSoundScenario): Boolean {
+        var ok = true
+        ok = setIntParam(PARAM_SCENARIO, scenario.nativeScenario) && ok
+        ok = setIntParam(PARAM_MODE, scenario.mode) && ok
+        ok = setIntParam(PARAM_MUSIC, if (scenario.music) 1 else 0) && ok
+        ok = setIntParam(PARAM_MOVIE, if (scenario.movie) 1 else 0) && ok
+        Log.i(TAG, "MiSound scenario ${scenario.name} applied=$ok")
+        return ok
+    }
+
+    private fun setIntParam(paramId: Int, value: Int): Boolean {
         return try {
-            val reply = ByteArray(4)
-            command(EFFECT_CMD_SET_AUDIO_MODE, intBytes(scenario), reply) >= 0
-        } catch (_: Exception) {
+            checkStatus(setParameter(paramId, value))
+            true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "setParameter($paramId, $value) failed: ${e.message}")
             false
         }
     }
 
     companion object {
-        private const val EFFECT_CMD_SET_AUDIO_MODE = 10
+        private const val TAG = "MiSoundAudioEffect"
+
+        private const val PARAM_ENABLE = 25
+        private const val PARAM_MODE = 3
+        private const val PARAM_MUSIC = 4
+        private const val PARAM_MOVIE = 5
+        private const val PARAM_SCENARIO = 15
 
         private val EFFECT_TYPE_MISOUND =
             UUID.fromString("5b8e36a5-144a-4c38-b1d7-0002a5d5c51b")
-
-        private fun intBytes(value: Int): ByteArray =
-            ByteBuffer.allocate(4)
-                .order(ByteOrder.nativeOrder())
-                .putInt(value)
-                .array()
     }
 }

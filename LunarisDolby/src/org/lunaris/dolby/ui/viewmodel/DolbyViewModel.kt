@@ -15,6 +15,7 @@ import org.lunaris.dolby.service.DolbyEffectService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelChildren
 
@@ -61,13 +62,13 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun loadSettings() {
+    fun loadSettings(): Job? {
         if (isCleared) {
             DolbyConstants.dlog(TAG, "ViewModel cleared, skipping loadSettings")
-            return
+            return null
         }
-        
-        viewModelScope.launch(Dispatchers.IO) {
+
+        return viewModelScope.launch(Dispatchers.IO) {
             try {
                 val enabled = repository.getDolbyEnabled()
                 val profile = repository.getCurrentProfile()
@@ -137,7 +138,23 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.saveAudioMode(mode)
                 DolbyEffectService.setAudioMode(getApplication(), mode)
-                loadSettings()
+                // The service applies the mode asynchronously on the main
+                // thread. Reading the Dolby state immediately afterwards
+                // used to show the stale pre-switch value (e.g. Dolby
+                // audibly on while the switch showed off), so poll until
+                // the published state matches the requested mode.
+                val expectedDolbyEnabled = mode == AudioMode.DOLBY
+                var attempts = 0
+                var settled = false
+                while (!settled && attempts < 10) {
+                    delay(150)
+                    loadSettings()?.join()
+                    val state = uiState.value as? DolbyUiState.Success
+                    settled = state != null &&
+                        state.settings.audioMode == mode &&
+                        state.settings.enabled == expectedDolbyEnabled
+                    attempts++
+                }
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting audio mode: ${e.message}")
             }
@@ -149,7 +166,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.saveMiSoundScenario(scenario)
                 DolbyEffectService.setMiSoundScenario(getApplication(), scenario)
-                loadSettings()
+                // Let the service push the scenario to the blob before
+                // republishing state, instead of echoing stale audio state.
+                delay(250)
+                loadSettings()?.join()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting MiSound scenario: ${e.message}")
             }

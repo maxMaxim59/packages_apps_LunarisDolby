@@ -22,10 +22,26 @@ enum class AudioMode {
     MISOUND
 }
 
-enum class MiSoundScenario(val value: Int) {
-    MUSIC(0),
-    MOVIE(1),
-    GAME(2);
+/**
+ * Xiaomi Sound scenarios understood by libmisoundfx.
+ *
+ * [value] is the persisted preference index; [nativeScenario] is the value
+ * sent to the vendor blob via MISOUND_PARAM_SCENARIO (15):
+ * 1 = music, 2 = movie/video, 4 = smart/auto. There is no native "game"
+ * scenario in this blob, so the third tile maps to Smart instead.
+ * [mode]/[music]/[movie] mirror the legacy MODE (3), MUSIC (4) and
+ * MOVIE (5) parameters the blob still consults in MiSound_updateState.
+ */
+enum class MiSoundScenario(
+    val value: Int,
+    val nativeScenario: Int,
+    val mode: Int,
+    val music: Boolean,
+    val movie: Boolean
+) {
+    MUSIC(0, nativeScenario = 1, mode = 0, music = true, movie = false),
+    MOVIE(1, nativeScenario = 2, mode = 1, music = false, movie = true),
+    SMART(2, nativeScenario = 4, mode = 0, music = true, movie = false);
 
     companion object {
         fun fromValue(value: Int): MiSoundScenario =

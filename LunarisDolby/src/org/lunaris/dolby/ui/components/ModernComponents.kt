@@ -50,7 +50,6 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -707,10 +706,10 @@ fun MiSoundScenarioSelector(
                 modifier = Modifier.weight(1f)
             )
             MiSoundScenarioTile(
-                title = stringResource(R.string.misound_scenario_game),
-                icon = Icons.Rounded.SportsEsports,
-                selected = scenario == MiSoundScenario.GAME,
-                onClick = { onScenarioChange(MiSoundScenario.GAME) },
+                title = stringResource(R.string.misound_scenario_smart),
+                icon = Icons.Rounded.AutoAwesome,
+                selected = scenario == MiSoundScenario.SMART,
+                onClick = { onScenarioChange(MiSoundScenario.SMART) },
                 modifier = Modifier.weight(1f)
             )
         }

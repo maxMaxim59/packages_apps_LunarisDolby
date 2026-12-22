@@ -227,7 +227,7 @@
     <string name="misound_scenario_title">Xiaomi Sound scenario</string>
     <string name="misound_scenario_music">Music</string>
     <string name="misound_scenario_movie">Movie</string>
-    <string name="misound_scenario_game">Game</string>
+    <string name="misound_scenario_smart">Smart</string>
     <string name="dolby_disabled_title">Dolby Atmos is off</string>
     <string name="dolby_disabled_advanced_summary">Turn on Dolby Atmos to customize audio tuning, volume leveler, and spatial sound.</string>
     <string name="dolby_enable_action">Turn on Dolby Atmos</string>
