@@ -187,6 +187,34 @@ class DolbyEffectService : Service() {
                     intent.getIntExtra(EXTRA_MISOUND_VOCAL_LEVEL, 0)
                 )
             }
+            intent.getStringExtra(EXTRA_MISOUND_EQ_GAINS)?.let { stored ->
+                val gains = stored.split(",")
+                    .mapNotNull { it.toIntOrNull() }
+                    .toIntArray()
+                if (gains.isNotEmpty()) {
+                    repository.saveMiSoundEqGains(gains)
+                }
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_HIFI)) {
+                repository.saveMiSoundHifi(
+                    intent.getBooleanExtra(EXTRA_MISOUND_HIFI, false)
+                )
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_HEADSET_TYPE)) {
+                repository.saveMiSoundHeadsetType(
+                    intent.getIntExtra(EXTRA_MISOUND_HEADSET_TYPE, 5)
+                )
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_EARS_ENABLED)) {
+                repository.saveMiSoundEarsEnabled(
+                    intent.getBooleanExtra(EXTRA_MISOUND_EARS_ENABLED, false)
+                )
+            }
+            if (intent.hasExtra(EXTRA_MISOUND_EARS_EXAMPLE)) {
+                repository.saveMiSoundEarsExample(
+                    intent.getIntExtra(EXTRA_MISOUND_EARS_EXAMPLE, 0)
+                )
+            }
         }
         try {
             repository.applySavedState()
@@ -268,6 +296,41 @@ class DolbyEffectService : Service() {
             context.startService(intent)
         }
 
+        fun setMiSoundEqGains(context: Context, gains: IntArray) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_EQ_GAINS, gains.joinToString(","))
+            context.startService(intent)
+        }
+
+        fun setMiSoundHifi(context: Context, enabled: Boolean) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_HIFI, enabled)
+            context.startService(intent)
+        }
+
+        fun setMiSoundHeadsetType(context: Context, type: Int) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_HEADSET_TYPE, type)
+            context.startService(intent)
+        }
+
+        fun setMiSoundEarsEnabled(context: Context, enabled: Boolean) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_EARS_ENABLED, enabled)
+            context.startService(intent)
+        }
+
+        fun setMiSoundEarsExample(context: Context, example: Int) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(EXTRA_MISOUND_EARS_EXAMPLE, example)
+            context.startService(intent)
+        }
+
         fun setMiSoundVocalLevel(context: Context, level: Int) {
             val intent = Intent(context, DolbyEffectService::class.java)
                 .setAction(ACTION_SET_MISOUND_OPTIONS)
@@ -289,5 +352,10 @@ class DolbyEffectService : Service() {
         private const val EXTRA_MISOUND_3D_SURROUND = "misound_3d_surround"
         private const val EXTRA_MISOUND_SURROUND_LEVEL = "misound_surround_level"
         private const val EXTRA_MISOUND_VOCAL_LEVEL = "misound_vocal_level"
+        private const val EXTRA_MISOUND_EQ_GAINS = "misound_eq_gains"
+        private const val EXTRA_MISOUND_HIFI = "misound_hifi"
+        private const val EXTRA_MISOUND_HEADSET_TYPE = "misound_headset_type"
+        private const val EXTRA_MISOUND_EARS_ENABLED = "misound_ears_enabled"
+        private const val EXTRA_MISOUND_EARS_EXAMPLE = "misound_ears_example"
     }
 }

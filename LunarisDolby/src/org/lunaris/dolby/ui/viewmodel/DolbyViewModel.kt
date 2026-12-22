@@ -84,6 +84,11 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     miSound3dSurround = repository.getMiSound3dSurround(),
                     miSoundSurroundLevel = repository.getMiSoundSurroundLevel(),
                     miSoundVocalLevel = repository.getMiSoundVocalLevel(),
+                    miSoundEqGains = repository.getMiSoundEqGains().toList(),
+                    miSoundHifi = repository.getMiSoundHifi(),
+                    miSoundHeadsetType = repository.getMiSoundHeadsetType(),
+                    miSoundEarsEnabled = repository.getMiSoundEarsEnabled(),
+                    miSoundEarsExample = repository.getMiSoundEarsExample(),
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
@@ -228,6 +233,74 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 loadSettings()?.join()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting MiSound vocal level: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundEqBand(index: Int, gainTenths: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val gains = repository.getMiSoundEqGains()
+                if (index !in gains.indices) return@launch
+                gains[index] = gainTenths.coerceIn(-60, 60)
+                repository.saveMiSoundEqGains(gains)
+                DolbyEffectService.setMiSoundEqGains(getApplication(), gains)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound EQ band: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundHifi(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundHifi(enabled)
+                DolbyEffectService.setMiSoundHifi(getApplication(), enabled)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound HiFi: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundHeadsetType(type: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundHeadsetType(type)
+                DolbyEffectService.setMiSoundHeadsetType(getApplication(), type)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound headset type: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundEarsEnabled(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundEarsEnabled(enabled)
+                DolbyEffectService.setMiSoundEarsEnabled(getApplication(), enabled)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound ears compensation: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundEarsExample(example: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundEarsExample(example)
+                DolbyEffectService.setMiSoundEarsExample(getApplication(), example)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound ears example: ${e.message}")
             }
         }
     }

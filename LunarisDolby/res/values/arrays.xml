@@ -26,6 +26,33 @@
         <item>6</item>
     </string-array>
 
+    <!-- Xiaomi Sound -->
+    <string-array name="misound_headset_entries">
+        <item>@string/misound_headset_none</item>
+        <item>@string/misound_headset_general</item>
+        <item>@string/misound_headset_general_inear</item>
+    </string-array>
+
+    <string-array name="misound_headset_values">
+        <item>0</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+
+    <string-array name="misound_ears_example_entries">
+        <item>@string/misound_ears_example_default</item>
+        <item>@string/misound_ears_example_30</item>
+        <item>@string/misound_ears_example_30_60</item>
+        <item>@string/misound_ears_example_60</item>
+    </string-array>
+
+    <string-array name="misound_ears_example_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
     <string-array name="dolby_preset_entries" translatable="false">
         <item>@string/dolby_preset_default</item>
         <item>@string/dolby_preset_rock</item>

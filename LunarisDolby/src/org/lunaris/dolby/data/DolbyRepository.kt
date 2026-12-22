@@ -171,6 +171,68 @@ class DolbyRepository(
             .apply()
     }
 
+    /** Six EQ band gains in tenths of a dB, clamped to the blob's ±6 dB. */
+    fun getMiSoundEqGains(): IntArray {
+        val stored = defaultPrefs.getString(DolbyConstants.PREF_MISOUND_EQ_GAINS, null)
+        val gains = IntArray(MISOUND_EQ_BAND_COUNT)
+        if (stored != null) {
+            stored.split(",").mapNotNull { it.toIntOrNull() }
+                .take(MISOUND_EQ_BAND_COUNT)
+                .forEachIndexed { index, gain ->
+                    gains[index] = gain.coerceIn(-60, 60)
+                }
+        }
+        return gains
+    }
+
+    fun saveMiSoundEqGains(gains: IntArray) {
+        val normalized = gains.take(MISOUND_EQ_BAND_COUNT).map {
+            it.coerceIn(-60, 60)
+        }
+        defaultPrefs.edit()
+            .putString(
+                DolbyConstants.PREF_MISOUND_EQ_GAINS,
+                normalized.joinToString(",")
+            )
+            .apply()
+    }
+
+    fun getMiSoundHifi(): Boolean =
+        defaultPrefs.getBoolean(DolbyConstants.PREF_MISOUND_HIFI, false)
+
+    fun saveMiSoundHifi(enabled: Boolean) {
+        defaultPrefs.edit()
+            .putBoolean(DolbyConstants.PREF_MISOUND_HIFI, enabled)
+            .apply()
+    }
+
+    fun getMiSoundHeadsetType(): Int =
+        defaultPrefs.getInt(DolbyConstants.PREF_MISOUND_HEADSET_TYPE, 5).coerceIn(0, 255)
+
+    fun saveMiSoundHeadsetType(type: Int) {
+        defaultPrefs.edit()
+            .putInt(DolbyConstants.PREF_MISOUND_HEADSET_TYPE, type.coerceIn(0, 255))
+            .apply()
+    }
+
+    fun getMiSoundEarsEnabled(): Boolean =
+        defaultPrefs.getBoolean(DolbyConstants.PREF_MISOUND_EARS_ENABLED, false)
+
+    fun saveMiSoundEarsEnabled(enabled: Boolean) {
+        defaultPrefs.edit()
+            .putBoolean(DolbyConstants.PREF_MISOUND_EARS_ENABLED, enabled)
+            .apply()
+    }
+
+    fun getMiSoundEarsExample(): Int =
+        defaultPrefs.getInt(DolbyConstants.PREF_MISOUND_EARS_EXAMPLE, 0).coerceIn(0, 3)
+
+    fun saveMiSoundEarsExample(example: Int) {
+        defaultPrefs.edit()
+            .putInt(DolbyConstants.PREF_MISOUND_EARS_EXAMPLE, example.coerceIn(0, 3))
+            .apply()
+    }
+
     fun applyAudioMode() {
         val mode = getAudioMode()
         if (!enableMiSound) return
@@ -195,6 +257,11 @@ class DolbyRepository(
                         surroundLevel = getMiSoundSurroundLevel(),
                         vocalLevel = getMiSoundVocalLevel()
                     )
+                    miSoundEffect?.applyEqGains(getMiSoundEqGains())
+                    miSoundEffect?.setHifiEnabled(getMiSoundHifi())
+                    miSoundEffect?.setHeadsetType(getMiSoundHeadsetType())
+                    miSoundEffect?.setEarsCompensationEnabled(getMiSoundEarsEnabled())
+                    miSoundEffect?.setEarsExample(getMiSoundEarsExample())
                 }
             } else {
                 miSoundEffect?.enabled = false
@@ -1122,6 +1189,7 @@ class DolbyRepository(
         private const val TAG = "DolbyRepository"
         private const val MISOUND_TAG = "MiSoundAudioEffect"
         private const val EFFECT_PRIORITY = 100
+        private const val MISOUND_EQ_BAND_COUNT = 6
         
         private const val BASS_GAIN_MULTIPLIER = 1.4f
         private const val MID_GAIN_MULTIPLIER = 1.3f

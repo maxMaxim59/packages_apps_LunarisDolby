@@ -61,6 +61,8 @@ import org.lunaris.dolby.ui.components.ExpressiveLoadingState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernIeqSelector
 import org.lunaris.dolby.ui.components.ModernProfileSelector
+import org.lunaris.dolby.ui.components.MiSoundAdvancedCard
+import org.lunaris.dolby.ui.components.MiSoundEqCard
 import org.lunaris.dolby.ui.components.MiSoundOptionsCard
 import org.lunaris.dolby.ui.components.MiSoundScenarioSelector
 import org.lunaris.dolby.ui.components.NotificationListenerPermissionCard
@@ -289,6 +291,44 @@ private fun ModernDolbySettingsContent(
                     onSurround3dChange = { viewModel.setMiSound3dSurround(it) },
                     onSurroundLevelChange = { viewModel.setMiSoundSurroundLevel(it) },
                     onVocalLevelChange = { viewModel.setMiSoundVocalLevel(it) }
+                )
+            }
+        }
+
+        item(key = "misound_eq") {
+            AnimatedVisibility(
+                visible = !isDolbyMode,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                MiSoundEqCard(
+                    gainsTenths = state.settings.miSoundEqGains,
+                    onBandGainChange = { index, gain ->
+                        viewModel.setMiSoundEqBand(index, gain)
+                    }
+                )
+            }
+        }
+
+        item(key = "misound_advanced") {
+            AnimatedVisibility(
+                visible = !isDolbyMode,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                MiSoundAdvancedCard(
+                    hifiEnabled = state.settings.miSoundHifi,
+                    headsetType = state.settings.miSoundHeadsetType,
+                    earsEnabled = state.settings.miSoundEarsEnabled,
+                    earsExample = state.settings.miSoundEarsExample,
+                    onHifiChange = { viewModel.setMiSoundHifi(it) },
+                    onHeadsetTypeChange = { viewModel.setMiSoundHeadsetType(it) },
+                    onEarsEnabledChange = { viewModel.setMiSoundEarsEnabled(it) },
+                    onEarsExampleChange = { viewModel.setMiSoundEarsExample(it) }
                 )
             }
         }

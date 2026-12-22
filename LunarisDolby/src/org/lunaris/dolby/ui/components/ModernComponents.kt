@@ -761,6 +761,88 @@ fun MiSoundOptionsCard(
 }
 
 @Composable
+fun MiSoundEqCard(
+    gainsTenths: List<Int>,
+    onBandGainChange: (index: Int, gainTenths: Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModernSettingsCard(
+        title = stringResource(R.string.misound_eq_title),
+        icon = Icons.Rounded.GraphicEq,
+        modifier = modifier
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            gainsTenths.forEachIndexed { index, gain ->
+                ModernSettingSlider(
+                    title = stringResource(R.string.misound_eq_band, index + 1),
+                    value = gain,
+                    onValueChange = { onBandGainChange(index, it.roundToInt()) },
+                    valueRange = -60f..60f,
+                    steps = 23,
+                    valueLabel = { tenths ->
+                        val magnitude = if (tenths < 0) -tenths else tenths
+                        val sign = if (tenths < 0) "-" else "+"
+                        "$sign${magnitude / 10}.${magnitude % 10} dB"
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MiSoundAdvancedCard(
+    hifiEnabled: Boolean,
+    headsetType: Int,
+    earsEnabled: Boolean,
+    earsExample: Int,
+    onHifiChange: (Boolean) -> Unit,
+    onHeadsetTypeChange: (Int) -> Unit,
+    onEarsEnabledChange: (Boolean) -> Unit,
+    onEarsExampleChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModernSettingsCard(
+        title = stringResource(R.string.misound_advanced_title),
+        icon = Icons.Rounded.GraphicEq,
+        modifier = modifier
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ModernSettingSwitch(
+                title = stringResource(R.string.misound_hifi),
+                subtitle = stringResource(R.string.misound_hifi_summary),
+                checked = hifiEnabled,
+                onCheckedChange = onHifiChange,
+                icon = Icons.Rounded.GraphicEq,
+                shape = groupedCardShape(first = true, last = false)
+            )
+            ModernSettingSelector(
+                title = stringResource(R.string.misound_headset_type),
+                currentValue = headsetType,
+                entries = R.array.misound_headset_entries,
+                values = R.array.misound_headset_values,
+                onValueChange = onHeadsetTypeChange
+            )
+            ModernSettingSwitch(
+                title = stringResource(R.string.misound_ears_compensation),
+                subtitle = "",
+                checked = earsEnabled,
+                onCheckedChange = onEarsEnabledChange,
+                icon = Icons.Rounded.AutoAwesome,
+                shape = groupedCardShape(first = false, last = false)
+            )
+            ModernSettingSelector(
+                title = stringResource(R.string.misound_ears_example),
+                currentValue = earsExample,
+                entries = R.array.misound_ears_example_entries,
+                values = R.array.misound_ears_example_values,
+                onValueChange = onEarsExampleChange
+            )
+        }
+    }
+}
+
+@Composable
 private fun MiSoundScenarioTile(
     title: String,
     icon: ImageVector,

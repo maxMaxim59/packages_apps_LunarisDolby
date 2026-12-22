@@ -8,6 +8,7 @@ package org.lunaris.dolby.audio
 import android.media.audiofx.AudioEffect
 import android.util.Log
 import org.lunaris.dolby.domain.models.MiSoundScenario
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -109,6 +110,48 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         return ok
     }
 
+    /**
+     * Applies the 6-band EQ (tenths of dB). This blob's EQ_LEVEL handler
+     * takes bands 1..6 with the gain as an ASCII float string, e.g. "-1.5".
+     */
+    fun applyEqGains(gainsTenths: IntArray): Boolean {
+        var ok = true
+        for (index in gainsTenths.indices.take(6)) {
+            val db = gainsTenths[index] / 10f
+            ok = setEqBand(index + 1, db) && ok
+        }
+        Log.i(TAG, "MiSound EQ applied=$ok gains=${gainsTenths.toList()}")
+        return ok
+    }
+
+    private fun setEqBand(band: Int, gainDb: Float): Boolean {
+        return try {
+            val value = String.format(Locale.US, "%.1f", gainDb) + "\u0000"
+            checkStatus(
+                setParameter(
+                    intArrayOf(PARAM_EQ_LEVEL, band),
+                    value.toByteArray(Charsets.US_ASCII)
+                )
+            )
+            true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "setParameter(EQ band $band, $gainDb) failed: ${e.message}")
+            false
+        }
+    }
+
+    fun setHifiEnabled(enabled: Boolean): Boolean =
+        setIntParam(PARAM_HIFI_MODE, if (enabled) 1 else 0)
+
+    fun setHeadsetType(type: Int): Boolean =
+        setIntParam(PARAM_HEADSET_TYPE, type.coerceIn(0, 255))
+
+    fun setEarsCompensationEnabled(enabled: Boolean): Boolean =
+        setIntParam(PARAM_EARS_COMPENSATION_ENABLE, if (enabled) 1 else 0)
+
+    fun setEarsExample(example: Int): Boolean =
+        setIntParam(PARAM_EARS_EXAMPLE, example.coerceIn(0, 3))
+
     private fun setIntParam(paramId: Int, value: Int): Boolean {
         return try {
             checkStatus(setParameter(paramId, value))
@@ -130,6 +173,11 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         private const val PARAM_SURROUND_LEVEL = 16
         private const val PARAM_VOCAL_LEVEL = 17
         private const val PARAM_3D_SURROUND = 20
+        private const val PARAM_HEADSET_TYPE = 1
+        private const val PARAM_EQ_LEVEL = 2
+        private const val PARAM_HIFI_MODE = 8
+        private const val PARAM_EARS_COMPENSATION_ENABLE = 9
+        private const val PARAM_EARS_EXAMPLE = 14
 
         private val EFFECT_TYPE_MISOUND =
             UUID.fromString("5b8e36a5-144a-4c38-b1d7-0002a5d5c51b")
