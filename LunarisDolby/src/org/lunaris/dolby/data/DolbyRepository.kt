@@ -10,10 +10,12 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.DolbyConstants.DsParam
 import org.lunaris.dolby.R
 import org.lunaris.dolby.audio.DolbyAudioEffect
+import org.lunaris.dolby.audio.MiSoundAudioEffect
 import org.lunaris.dolby.domain.models.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private var dolbyEffect = createDolbyEffect()
+    private var miSoundEffect = createMiSoundEffect()
     
     private val defaultPrefs = context.getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
     private val presetsPrefs = context.getSharedPreferences(DolbyConstants.PREF_FILE_PRESETS, Context.MODE_PRIVATE)
@@ -47,6 +50,41 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Failed to create Dolby effect: ${e.message}")
             throw e
+        }
+    }
+
+    private fun createMiSoundEffect(): MiSoundAudioEffect? {
+        var effect: MiSoundAudioEffect? = null
+        return try {
+            effect = MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+            effect.enabled = true
+            Log.i(MISOUND_TAG, "MiSound effect created and enabled")
+            DolbyConstants.dlog(TAG, "MiSound effect created and enabled")
+            effect
+        } catch (e: Exception) {
+            effect?.release()
+            Log.w(MISOUND_TAG, "MiSound effect unavailable: ${e.message}")
+            DolbyConstants.dlog(TAG, "MiSound effect unavailable: ${e.message}")
+            null
+        }
+    }
+
+    private fun checkMiSoundEffect() {
+        if (isReleased) return
+
+        try {
+            val effect = miSoundEffect
+            if (effect == null || !effect.hasControl()) {
+                effect?.release()
+                miSoundEffect = createMiSoundEffect()
+            } else if (!effect.enabled) {
+                effect.enabled = true
+            }
+        } catch (e: Exception) {
+            Log.w(MISOUND_TAG, "Error checking MiSound effect: ${e.message}")
+            DolbyConstants.dlog(TAG, "Error checking MiSound effect: ${e.message}")
+            miSoundEffect?.release()
+            miSoundEffect = null
         }
     }
 
@@ -121,7 +159,8 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun applySavedState() {
-    checkEffect()
+        checkEffect()
+        checkMiSoundEffect()
         val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
         dolbyEffect.dsOn = enabled
         if (enabled) {
@@ -902,6 +941,11 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error releasing effect: ${e.message}")
             }
+            try {
+                miSoundEffect?.release()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error releasing MiSound effect: ${e.message}")
+            }
         }
     }
     
@@ -911,6 +955,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
     companion object {
         private const val TAG = "DolbyRepository"
+        private const val MISOUND_TAG = "MiSoundAudioEffect"
         private const val EFFECT_PRIORITY = 100
         
         private const val BASS_GAIN_MULTIPLIER = 1.4f
