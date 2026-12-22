@@ -193,11 +193,6 @@ private fun ModernDolbySettingsContent(
     val activeProfileIndex = profileValues.indexOfFirst { it.toIntOrNull() == state.settings.currentProfile }
     val activeProfileName = profileEntries.getOrElse(activeProfileIndex.coerceAtLeast(0)) { "" }
 
-    val statusText = if (state.settings.enabled && activeProfileName.isNotEmpty()) {
-        stringResource(R.string.dolby_on_with_profile, activeProfileName)
-    } else {
-        stringResource(if (state.settings.enabled) R.string.dolby_on else R.string.dolby_off)
-    }
     val outputDeviceText = stringResource(
         if (state.isOnSpeaker) R.string.dolby_output_speaker else R.string.dolby_output_headphones
     )
@@ -209,6 +204,15 @@ private fun ModernDolbySettingsContent(
         stringResource(R.string.dolby_audio_mode_misound)
     }
     val activeEnabled = if (isDolbyMode) state.settings.enabled else true
+    val statusText = if (isDolbyMode) {
+        if (state.settings.enabled && activeProfileName.isNotEmpty()) {
+            stringResource(R.string.dolby_on_with_profile, activeProfileName)
+        } else {
+            stringResource(if (state.settings.enabled) R.string.dolby_on else R.string.dolby_off)
+        }
+    } else {
+        stringResource(R.string.dolby_audio_mode_on, activeEffect)
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),

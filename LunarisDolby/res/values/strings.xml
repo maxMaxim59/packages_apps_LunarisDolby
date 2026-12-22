@@ -222,6 +222,8 @@
     <string name="dolby_audio_mode_title">Sound effect</string>
     <string name="dolby_audio_mode_dolby">Dolby Atmos</string>
     <string name="dolby_audio_mode_misound">Xiaomi Sound</string>
+    <string name="dolby_audio_mode_on">On (%1$s)</string>
+    <string name="dolby_audio_mode_off">Off (%1$s)</string>
     <string name="dolby_disabled_title">Dolby Atmos is off</string>
     <string name="dolby_disabled_advanced_summary">Turn on Dolby Atmos to customize audio tuning, volume leveler, and spatial sound.</string>
     <string name="dolby_enable_action">Turn on Dolby Atmos</string>
