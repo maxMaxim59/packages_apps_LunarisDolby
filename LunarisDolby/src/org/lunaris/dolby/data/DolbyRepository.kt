@@ -111,13 +111,23 @@ class DolbyRepository(
         try {
             checkMiSoundEffect()
             miSoundEffect?.enabled = mode == AudioMode.MISOUND
-            dolbyEffect.dsOn = mode == AudioMode.DOLBY
             defaultPrefs.edit()
                 .putBoolean(DolbyConstants.PREF_ENABLE, mode == AudioMode.DOLBY)
                 .apply()
             Log.i(MISOUND_TAG, "Audio mode applied: $mode")
         } catch (e: Exception) {
             Log.w(MISOUND_TAG, "Unable to apply audio mode $mode: ${e.message}")
+        }
+
+        // Dolby and MiSound are exclusive. Some vendor Dolby implementations
+        // reject parameter writes while the effect is not attached to a valid
+        // output session, so this must never take the service down.
+        try {
+            if (dolbyEffect.hasControl()) {
+                dolbyEffect.dsOn = mode == AudioMode.DOLBY
+            }
+        } catch (e: Exception) {
+            DolbyConstants.dlog(TAG, "Unable to switch Dolby for $mode: ${e.message}")
         }
     }
 
@@ -196,11 +206,16 @@ class DolbyRepository(
         checkMiSoundEffect()
         if (enableMiSound) {
             applyAudioMode()
+            return
         }
         val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
-        dolbyEffect.dsOn = enabled
-        if (enabled) {
-            restoreSavedProfileIfNeeded()
+        try {
+            dolbyEffect.dsOn = enabled
+            if (enabled) {
+                restoreSavedProfileIfNeeded()
+            }
+        } catch (e: Exception) {
+            DolbyConstants.dlog(TAG, "Unable to apply saved Dolby state: ${e.message}")
         }
     }
 

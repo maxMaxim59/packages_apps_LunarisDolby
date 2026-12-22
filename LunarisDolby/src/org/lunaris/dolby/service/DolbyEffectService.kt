@@ -160,7 +160,14 @@ class DolbyEffectService : Service() {
                 ?: AudioMode.DOLBY
             repository.saveAudioMode(mode)
         }
-        repository.applySavedState()
+        try {
+            repository.applySavedState()
+        } catch (e: Exception) {
+            // A vendor effect may reject a parameter while audio routing is
+            // changing. Keep the service alive and let the next route/start
+            // event retry instead of crashing the application process.
+            Log.e(TAG, "Unable to apply audio state", e)
+        }
         return START_STICKY
     }
 
