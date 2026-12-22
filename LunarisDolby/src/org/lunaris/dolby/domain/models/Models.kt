@@ -22,6 +22,17 @@ enum class AudioMode {
     MISOUND
 }
 
+enum class MiSoundScenario(val value: Int) {
+    MUSIC(0),
+    MOVIE(1),
+    GAME(2);
+
+    companion object {
+        fun fromValue(value: Int): MiSoundScenario =
+            values().firstOrNull { it.value == value } ?: MUSIC
+    }
+}
+
 data class DolbyProfile(
     val id: Int,
     val nameResId: Int
@@ -30,6 +41,7 @@ data class DolbyProfile(
 data class DolbySettings(
     val enabled: Boolean = true,
     val audioMode: AudioMode = AudioMode.DOLBY,
+    val miSoundScenario: MiSoundScenario = MiSoundScenario.MUSIC,
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,

@@ -73,10 +73,12 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 val profile = repository.getCurrentProfile()
                 val bandMode = repository.getBandMode()
                 val audioMode = repository.getAudioMode()
+                val miSoundScenario = repository.getMiSoundScenario()
                 
                 val settings = DolbySettings(
                     enabled = enabled,
                     audioMode = audioMode,
+                    miSoundScenario = miSoundScenario,
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
@@ -138,6 +140,18 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 loadSettings()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting audio mode: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundScenario(scenario: MiSoundScenario) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.saveMiSoundScenario(scenario)
+                DolbyEffectService.setMiSoundScenario(getApplication(), scenario)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound scenario: ${e.message}")
             }
         }
     }

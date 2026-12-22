@@ -13,6 +13,7 @@ object DolbyConstants {
     
     const val PREF_ENABLE = "dolby_enable"
     const val PREF_AUDIO_MODE = "audio_mode"
+    const val PREF_MISOUND_SCENARIO = "misound_scenario"
     const val PREF_PROFILE = "dolby_profile"
     const val PREF_PRESET = "dolby_preset"
     const val PREF_IEQ = "dolby_ieq"

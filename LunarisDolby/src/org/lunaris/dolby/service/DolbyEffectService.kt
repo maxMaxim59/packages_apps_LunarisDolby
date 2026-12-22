@@ -21,6 +21,7 @@ import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.data.DeviceStateManager
 import org.lunaris.dolby.data.DolbyRepository
 import org.lunaris.dolby.domain.models.AudioMode
+import org.lunaris.dolby.domain.models.MiSoundScenario
 
 class DolbyEffectService : Service() {
 
@@ -159,6 +160,11 @@ class DolbyEffectService : Service() {
                 ?.let { runCatching { AudioMode.valueOf(it) }.getOrNull() }
                 ?: AudioMode.DOLBY
             repository.saveAudioMode(mode)
+        } else if (intent?.action == ACTION_SET_MISOUND_SCENARIO) {
+            val scenario = MiSoundScenario.fromValue(
+                intent.getIntExtra(EXTRA_MISOUND_SCENARIO, MiSoundScenario.MUSIC.value)
+            )
+            repository.saveMiSoundScenario(scenario)
         }
         try {
             repository.applySavedState()
@@ -212,8 +218,18 @@ class DolbyEffectService : Service() {
             context.startService(intent)
         }
 
+        fun setMiSoundScenario(context: Context, scenario: MiSoundScenario) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_SCENARIO)
+                .putExtra(EXTRA_MISOUND_SCENARIO, scenario.value)
+            context.startService(intent)
+        }
+
         private const val ACTION_SET_AUDIO_MODE =
             "org.lunaris.dolby.action.SET_AUDIO_MODE"
         private const val EXTRA_AUDIO_MODE = "audio_mode"
+        private const val ACTION_SET_MISOUND_SCENARIO =
+            "org.lunaris.dolby.action.SET_MISOUND_SCENARIO"
+        private const val EXTRA_MISOUND_SCENARIO = "misound_scenario"
     }
 }

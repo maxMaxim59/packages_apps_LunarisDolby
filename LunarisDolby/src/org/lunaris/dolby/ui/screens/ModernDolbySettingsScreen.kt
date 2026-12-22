@@ -49,6 +49,7 @@ import androidx.navigation.NavController
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.DolbyUiState
 import org.lunaris.dolby.domain.models.AudioMode
+import org.lunaris.dolby.domain.models.MiSoundScenario
 import org.lunaris.dolby.ui.components.AudioModeSelector
 import org.lunaris.dolby.ui.components.AppProfileSettingsCard
 import org.lunaris.dolby.ui.components.CreditsDialog
@@ -60,6 +61,7 @@ import org.lunaris.dolby.ui.components.ExpressiveLoadingState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernIeqSelector
 import org.lunaris.dolby.ui.components.ModernProfileSelector
+import org.lunaris.dolby.ui.components.MiSoundScenarioSelector
 import org.lunaris.dolby.ui.components.NotificationListenerPermissionCard
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
 
@@ -254,6 +256,21 @@ private fun ModernDolbySettingsContent(
                 mode = state.settings.audioMode,
                 onModeChange = { viewModel.setAudioMode(it) }
             )
+        }
+
+        item(key = "misound_scenario") {
+            AnimatedVisibility(
+                visible = !isDolbyMode,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                MiSoundScenarioSelector(
+                    scenario = state.settings.miSoundScenario,
+                    onScenarioChange = { viewModel.setMiSoundScenario(it) }
+                )
+            }
         }
 
         item(key = "notification_permission") {

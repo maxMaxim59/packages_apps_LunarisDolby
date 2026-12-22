@@ -98,9 +98,23 @@ class DolbyRepository(
         }
     }
 
+    fun getMiSoundScenario(): MiSoundScenario =
+        MiSoundScenario.fromValue(
+            defaultPrefs.getInt(
+                DolbyConstants.PREF_MISOUND_SCENARIO,
+                MiSoundScenario.MUSIC.value
+            )
+        )
+
     fun saveAudioMode(mode: AudioMode) {
         defaultPrefs.edit()
             .putString(DolbyConstants.PREF_AUDIO_MODE, mode.name)
+            .apply()
+    }
+
+    fun saveMiSoundScenario(scenario: MiSoundScenario) {
+        defaultPrefs.edit()
+            .putInt(DolbyConstants.PREF_MISOUND_SCENARIO, scenario.value)
             .apply()
     }
 
@@ -111,6 +125,9 @@ class DolbyRepository(
         try {
             checkMiSoundEffect()
             miSoundEffect?.enabled = mode == AudioMode.MISOUND
+            if (mode == AudioMode.MISOUND) {
+                miSoundEffect?.setScenario(getMiSoundScenario().value)
+            }
             defaultPrefs.edit()
                 .putBoolean(DolbyConstants.PREF_ENABLE, mode == AudioMode.DOLBY)
                 .apply()

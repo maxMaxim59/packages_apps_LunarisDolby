@@ -48,6 +48,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -101,6 +104,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.AudioMode
+import org.lunaris.dolby.domain.models.MiSoundScenario
 import org.lunaris.dolby.utils.HapticFeedbackHelper
 import org.lunaris.dolby.utils.rememberHapticFeedback
 import kotlin.math.roundToInt
@@ -667,6 +671,90 @@ fun AudioModeSelector(
                 onClick = { onModeChange(AudioMode.MISOUND) },
                 modifier = Modifier.weight(1f)
             )
+        }
+    }
+}
+
+@Composable
+fun MiSoundScenarioSelector(
+    scenario: MiSoundScenario,
+    onScenarioChange: (MiSoundScenario) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModernSettingsCard(
+        title = stringResource(R.string.misound_scenario_title),
+        icon = Icons.Rounded.GraphicEq,
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            MiSoundScenarioTile(
+                title = stringResource(R.string.misound_scenario_music),
+                icon = Icons.Rounded.MusicNote,
+                selected = scenario == MiSoundScenario.MUSIC,
+                onClick = { onScenarioChange(MiSoundScenario.MUSIC) },
+                modifier = Modifier.weight(1f)
+            )
+            MiSoundScenarioTile(
+                title = stringResource(R.string.misound_scenario_movie),
+                icon = Icons.Rounded.Movie,
+                selected = scenario == MiSoundScenario.MOVIE,
+                onClick = { onScenarioChange(MiSoundScenario.MOVIE) },
+                modifier = Modifier.weight(1f)
+            )
+            MiSoundScenarioTile(
+                title = stringResource(R.string.misound_scenario_game),
+                icon = Icons.Rounded.SportsEsports,
+                selected = scenario == MiSoundScenario.GAME,
+                onClick = { onScenarioChange(MiSoundScenario.GAME) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiSoundScenarioTile(
+    title: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        contentColor = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(icon, contentDescription = null)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (selected) {
+                Icon(Icons.Rounded.Check, contentDescription = null)
+            }
         }
     }
 }
