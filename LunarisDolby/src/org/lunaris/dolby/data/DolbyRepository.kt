@@ -43,6 +43,7 @@ class DolbyRepository(
     val volumeLevelerSupported = context.resources.getBoolean(R.bool.dolby_volume_leveler_supported)
     
     private var isReleased = false
+    private var lastAppliedAudioMode: AudioMode? = null
     
     private var cachedPresets: List<EqualizerPreset>? = null
     private val presetCacheLock = Any()
@@ -122,29 +123,52 @@ class DolbyRepository(
         val mode = getAudioMode()
         if (!enableMiSound) return
 
+        val modeChanged = lastAppliedAudioMode != null && lastAppliedAudioMode != mode
+
         try {
             checkMiSoundEffect()
-            miSoundEffect?.enabled = mode == AudioMode.MISOUND
             if (mode == AudioMode.MISOUND) {
-                miSoundEffect?.setScenario(getMiSoundScenario().value)
+                // Stop Dolby before handing the global output to MiSound.
+                safeSetDolbyEnabled(false)
+                miSoundEffect?.enabled = true
+                val scenario = getMiSoundScenario()
+                val applied = miSoundEffect?.setScenario(scenario.value) == true
+                Log.i(MISOUND_TAG, "MiSound scenario applied: $scenario result=$applied")
+            } else {
+                miSoundEffect?.enabled = false
+
+                // A disabled DAP instance can keep a valid control handle but
+                // stop processing after a vendor effect hand-off. Recreate it
+                // on the return transition, just like the manual toggle does.
+                if (modeChanged || lastAppliedAudioMode == AudioMode.MISOUND) {
+                    try {
+                        dolbyEffect.release()
+                    } catch (e: Exception) {
+                        DolbyConstants.dlog(TAG, "Error releasing Dolby on mode switch: ${e.message}")
+                    }
+                    dolbyEffect = createDolbyEffect()
+                }
+                safeSetDolbyEnabled(true)
+                restoreSavedProfileIfNeeded()
             }
             defaultPrefs.edit()
                 .putBoolean(DolbyConstants.PREF_ENABLE, mode == AudioMode.DOLBY)
                 .apply()
             Log.i(MISOUND_TAG, "Audio mode applied: $mode")
+            lastAppliedAudioMode = mode
         } catch (e: Exception) {
             Log.w(MISOUND_TAG, "Unable to apply audio mode $mode: ${e.message}")
         }
+    }
 
-        // Dolby and MiSound are exclusive. Some vendor Dolby implementations
-        // reject parameter writes while the effect is not attached to a valid
-        // output session, so this must never take the service down.
-        try {
-            if (dolbyEffect.hasControl()) {
-                dolbyEffect.dsOn = mode == AudioMode.DOLBY
-            }
+    private fun safeSetDolbyEnabled(enabled: Boolean): Boolean {
+        return try {
+            if (!dolbyEffect.hasControl()) return false
+            dolbyEffect.dsOn = enabled
+            true
         } catch (e: Exception) {
-            DolbyConstants.dlog(TAG, "Unable to switch Dolby for $mode: ${e.message}")
+            DolbyConstants.dlog(TAG, "Unable to set Dolby enabled=$enabled: ${e.message}")
+            false
         }
     }
 
