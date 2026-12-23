@@ -694,13 +694,11 @@ private fun PresetExportCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
                 FilledTonalIconButton(
                     onClick = onExportFile,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
+                    modifier = Modifier.size(40.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -715,9 +713,7 @@ private fun PresetExportCard(
                 }
                 FilledTonalIconButton(
                     onClick = onCopyClipboard,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
+                    modifier = Modifier.size(40.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -732,9 +728,7 @@ private fun PresetExportCard(
                 }
                 FilledTonalIconButton(
                     onClick = onShare,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
+                    modifier = Modifier.size(40.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -749,9 +743,7 @@ private fun PresetExportCard(
                 }
                 FilledTonalIconButton(
                     onClick = onDelete,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
+                    modifier = Modifier.size(40.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -766,16 +758,6 @@ private fun PresetExportCard(
                 }
             }
 
-            if (preset.bandGains.size > 1) {
-                CompactFrequencyResponseCurve(
-                    bandGains = preset.bandGains,
-                    showGrid = true,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                )
-            }
         }
     }
 }

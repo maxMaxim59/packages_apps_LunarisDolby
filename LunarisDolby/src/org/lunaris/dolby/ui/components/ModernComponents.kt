@@ -8,14 +8,17 @@
 package org.lunaris.dolby.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -882,10 +885,13 @@ fun MiSoundAdvancedCard(
     headsetType: Int,
     earsEnabled: Boolean,
     earsExample: Int,
+    earsLeftGains: List<Int>,
+    earsRightGains: List<Int>,
     onHifiChange: (Boolean) -> Unit,
     onHeadsetTypeChange: (Int) -> Unit,
     onEarsEnabledChange: (Boolean) -> Unit,
     onEarsExampleChange: (Int) -> Unit,
+    onEarsBandChange: (left: Boolean, index: Int, gainTenths: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     ModernSettingsCard(
@@ -924,6 +930,48 @@ fun MiSoundAdvancedCard(
                 values = R.array.misound_ears_example_values,
                 onValueChange = onEarsExampleChange
             )
+            AnimatedVisibility(
+                visible = earsEnabled,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    earsLeftGains.forEachIndexed { index, gain ->
+                        ModernSettingSlider(
+                            title = stringResource(R.string.misound_ears_band_left, index + 1),
+                            value = gain,
+                            onValueChange = {
+                                onEarsBandChange(true, index, it.roundToInt())
+                            },
+                            valueRange = -60f..60f,
+                            steps = 23,
+                            valueLabel = { tenths ->
+                                val magnitude = if (tenths < 0) -tenths else tenths
+                                val sign = if (tenths < 0) "-" else "+"
+                                "$sign${magnitude / 10}.${magnitude % 10} dB"
+                            }
+                        )
+                    }
+                    earsRightGains.forEachIndexed { index, gain ->
+                        ModernSettingSlider(
+                            title = stringResource(R.string.misound_ears_band_right, index + 1),
+                            value = gain,
+                            onValueChange = {
+                                onEarsBandChange(false, index, it.roundToInt())
+                            },
+                            valueRange = -60f..60f,
+                            steps = 23,
+                            valueLabel = { tenths ->
+                                val magnitude = if (tenths < 0) -tenths else tenths
+                                val sign = if (tenths < 0) "-" else "+"
+                                "$sign${magnitude / 10}.${magnitude % 10} dB"
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }

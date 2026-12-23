@@ -124,12 +124,12 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         return ok
     }
 
-    private fun setEqBand(band: Int, gainDb: Float): Boolean {
+    private fun setEqBand(band: Int, gainDb: Float, paramId: Int = PARAM_EQ_LEVEL): Boolean {
         return try {
             val value = String.format(Locale.US, "%.1f", gainDb) + "\u0000"
             checkStatus(
                 setParameter(
-                    intArrayOf(PARAM_EQ_LEVEL, band),
+                    intArrayOf(paramId, band),
                     value.toByteArray(Charsets.US_ASCII)
                 )
             )
@@ -138,6 +138,17 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
             Log.w(TAG, "setParameter(EQ band $band, $gainDb) failed: ${e.message}")
             false
         }
+    }
+
+    /** Ears-compensation EQ for one ear (bands 1..6, tenths of dB). */
+    fun applyEarsEqGains(gainsTenths: IntArray, left: Boolean): Boolean {
+        val paramId = if (left) PARAM_EARS_EQ_LEFT else PARAM_EARS_EQ_RIGHT
+        var ok = true
+        for (index in gainsTenths.indices.take(6)) {
+            ok = setEqBand(index + 1, gainsTenths[index] / 10f, paramId) && ok
+        }
+        Log.i(TAG, "MiSound ears EQ applied=$ok left=$left gains=${gainsTenths.toList()}")
+        return ok
     }
 
     fun setHifiEnabled(enabled: Boolean): Boolean =
@@ -178,6 +189,8 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         private const val PARAM_HIFI_MODE = 8
         private const val PARAM_EARS_COMPENSATION_ENABLE = 9
         private const val PARAM_EARS_EXAMPLE = 14
+        private const val PARAM_EARS_EQ_LEFT = 10
+        private const val PARAM_EARS_EQ_RIGHT = 11
 
         private val EFFECT_TYPE_MISOUND =
             UUID.fromString("5b8e36a5-144a-4c38-b1d7-0002a5d5c51b")

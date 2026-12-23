@@ -248,6 +248,8 @@
     <string name="misound_ears_example_30">30</string>
     <string name="misound_ears_example_30_60">30 / 60</string>
     <string name="misound_ears_example_60">60</string>
+    <string name="misound_ears_band_left">Left band %1$d</string>
+    <string name="misound_ears_band_right">Right band %1$d</string>
     <string name="dolby_disabled_title">Dolby Atmos is off</string>
     <string name="dolby_disabled_advanced_summary">Turn on Dolby Atmos to customize audio tuning, volume leveler, and spatial sound.</string>
     <string name="dolby_enable_action">Turn on Dolby Atmos</string>

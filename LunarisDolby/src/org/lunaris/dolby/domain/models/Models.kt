@@ -67,6 +67,8 @@ data class DolbySettings(
     val miSoundHeadsetType: Int = 5,
     val miSoundEarsEnabled: Boolean = false,
     val miSoundEarsExample: Int = 0,
+    val miSoundEarsLeftGains: List<Int> = List(6) { 0 },
+    val miSoundEarsRightGains: List<Int> = List(6) { 0 },
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,

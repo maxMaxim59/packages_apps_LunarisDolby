@@ -218,14 +218,6 @@ private fun ModernAdvancedSettingsContent(
                                     modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    ModernSettingSelector(
-                                        title = stringResource(R.string.dolby_bass_curve),
-                                        currentValue = state.profileSettings.bassCurve,
-                                        entries = R.array.dolby_bass_curve_entries,
-                                        values = R.array.dolby_bass_curve_values,
-                                        onValueChange = { viewModel.setBassCurve(it) },
-                                        icon = Icons.Rounded.Equalizer
-                                    )
                                     ModernSettingSlider(
                                         title = stringResource(R.string.dolby_bass_level),
                                         value = state.profileSettings.bassLevel,

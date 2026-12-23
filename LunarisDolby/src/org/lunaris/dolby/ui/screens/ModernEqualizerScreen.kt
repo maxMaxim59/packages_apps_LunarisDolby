@@ -431,10 +431,15 @@ private fun MiSoundEqualizerContent(
             headsetType = settings.miSoundHeadsetType,
             earsEnabled = settings.miSoundEarsEnabled,
             earsExample = settings.miSoundEarsExample,
+            earsLeftGains = settings.miSoundEarsLeftGains,
+            earsRightGains = settings.miSoundEarsRightGains,
             onHifiChange = { viewModel.setMiSoundHifi(it) },
             onHeadsetTypeChange = { viewModel.setMiSoundHeadsetType(it) },
             onEarsEnabledChange = { viewModel.setMiSoundEarsEnabled(it) },
-            onEarsExampleChange = { viewModel.setMiSoundEarsExample(it) }
+            onEarsExampleChange = { viewModel.setMiSoundEarsExample(it) },
+            onEarsBandChange = { left, index, gain ->
+                viewModel.setMiSoundEarsEqBand(left, index, gain)
+            }
         )
     }
 }

@@ -89,6 +89,8 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     miSoundHeadsetType = repository.getMiSoundHeadsetType(),
                     miSoundEarsEnabled = repository.getMiSoundEarsEnabled(),
                     miSoundEarsExample = repository.getMiSoundEarsExample(),
+                    miSoundEarsLeftGains = repository.getMiSoundEarsLeftGains().toList(),
+                    miSoundEarsRightGains = repository.getMiSoundEarsRightGains().toList(),
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
@@ -301,6 +303,30 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 loadSettings()?.join()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting MiSound ears example: ${e.message}")
+            }
+        }
+    }
+
+    fun setMiSoundEarsEqBand(left: Boolean, index: Int, gainTenths: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val gains = if (left) {
+                    repository.getMiSoundEarsLeftGains()
+                } else {
+                    repository.getMiSoundEarsRightGains()
+                }
+                if (index !in gains.indices) return@launch
+                gains[index] = gainTenths.coerceIn(-60, 60)
+                if (left) {
+                    repository.saveMiSoundEarsLeftGains(gains)
+                } else {
+                    repository.saveMiSoundEarsRightGains(gains)
+                }
+                DolbyEffectService.setMiSoundEarsGains(getApplication(), left, gains)
+                delay(200)
+                loadSettings()?.join()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting MiSound ears EQ band: ${e.message}")
             }
         }
     }

@@ -23,6 +23,8 @@ object DolbyConstants {
     const val PREF_MISOUND_HEADSET_TYPE = "misound_headset_type"
     const val PREF_MISOUND_EARS_ENABLED = "misound_ears_enabled"
     const val PREF_MISOUND_EARS_EXAMPLE = "misound_ears_example"
+    const val PREF_MISOUND_EARS_LEFT_GAINS = "misound_ears_left_gains"
+    const val PREF_MISOUND_EARS_RIGHT_GAINS = "misound_ears_right_gains"
     const val PREF_PROFILE = "dolby_profile"
     const val PREF_PRESET = "dolby_preset"
     const val PREF_IEQ = "dolby_ieq"

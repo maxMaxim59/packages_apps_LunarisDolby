@@ -233,6 +233,40 @@ class DolbyRepository(
             .apply()
     }
 
+    fun getMiSoundEarsLeftGains(): IntArray =
+        getMiSoundBandGains(DolbyConstants.PREF_MISOUND_EARS_LEFT_GAINS)
+
+    fun saveMiSoundEarsLeftGains(gains: IntArray) =
+        saveMiSoundBandGains(DolbyConstants.PREF_MISOUND_EARS_LEFT_GAINS, gains)
+
+    fun getMiSoundEarsRightGains(): IntArray =
+        getMiSoundBandGains(DolbyConstants.PREF_MISOUND_EARS_RIGHT_GAINS)
+
+    fun saveMiSoundEarsRightGains(gains: IntArray) =
+        saveMiSoundBandGains(DolbyConstants.PREF_MISOUND_EARS_RIGHT_GAINS, gains)
+
+    private fun getMiSoundBandGains(key: String): IntArray {
+        val stored = defaultPrefs.getString(key, null)
+        val gains = IntArray(MISOUND_EQ_BAND_COUNT)
+        if (stored != null) {
+            stored.split(",").mapNotNull { it.toIntOrNull() }
+                .take(MISOUND_EQ_BAND_COUNT)
+                .forEachIndexed { index, gain ->
+                    gains[index] = gain.coerceIn(-60, 60)
+                }
+        }
+        return gains
+    }
+
+    private fun saveMiSoundBandGains(key: String, gains: IntArray) {
+        val normalized = gains.take(MISOUND_EQ_BAND_COUNT).map {
+            it.coerceIn(-60, 60)
+        }
+        defaultPrefs.edit()
+            .putString(key, normalized.joinToString(","))
+            .apply()
+    }
+
     fun applyAudioMode() {
         val mode = getAudioMode()
         if (!enableMiSound) return
@@ -262,6 +296,10 @@ class DolbyRepository(
                     miSoundEffect?.setHeadsetType(getMiSoundHeadsetType())
                     miSoundEffect?.setEarsCompensationEnabled(getMiSoundEarsEnabled())
                     miSoundEffect?.setEarsExample(getMiSoundEarsExample())
+                    if (getMiSoundEarsEnabled()) {
+                        miSoundEffect?.applyEarsEqGains(getMiSoundEarsLeftGains(), left = true)
+                        miSoundEffect?.applyEarsEqGains(getMiSoundEarsRightGains(), left = false)
+                    }
                 }
             } else {
                 miSoundEffect?.enabled = false

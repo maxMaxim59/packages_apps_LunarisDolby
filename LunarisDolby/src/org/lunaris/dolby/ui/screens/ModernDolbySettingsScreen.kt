@@ -261,7 +261,7 @@ private fun ModernDolbySettingsContent(
         // Only the MiSound profiles stay on Home; its options/EQ live on
         // the Equalizer page. Emitting no item at all in Dolby mode avoids
         // the empty spacing an invisible AnimatedVisibility would leave.
-        if (!isDolbyMode) {
+        if (!isDolbyMode && state.settings.masterEnabled) {
             item(key = "misound_scenario") {
                 MiSoundScenarioSelector(
                     scenario = state.settings.miSoundScenario,

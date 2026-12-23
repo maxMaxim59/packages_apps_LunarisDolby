@@ -215,6 +215,22 @@ class DolbyEffectService : Service() {
                     intent.getIntExtra(EXTRA_MISOUND_EARS_EXAMPLE, 0)
                 )
             }
+            intent.getStringExtra(EXTRA_MISOUND_EARS_LEFT_GAINS)?.let { stored ->
+                val gains = stored.split(",")
+                    .mapNotNull { it.toIntOrNull() }
+                    .toIntArray()
+                if (gains.isNotEmpty()) {
+                    repository.saveMiSoundEarsLeftGains(gains)
+                }
+            }
+            intent.getStringExtra(EXTRA_MISOUND_EARS_RIGHT_GAINS)?.let { stored ->
+                val gains = stored.split(",")
+                    .mapNotNull { it.toIntOrNull() }
+                    .toIntArray()
+                if (gains.isNotEmpty()) {
+                    repository.saveMiSoundEarsRightGains(gains)
+                }
+            }
         }
         try {
             repository.applySavedState()
@@ -331,6 +347,16 @@ class DolbyEffectService : Service() {
             context.startService(intent)
         }
 
+        fun setMiSoundEarsGains(context: Context, left: Boolean, gains: IntArray) {
+            val intent = Intent(context, DolbyEffectService::class.java)
+                .setAction(ACTION_SET_MISOUND_OPTIONS)
+                .putExtra(
+                    if (left) EXTRA_MISOUND_EARS_LEFT_GAINS else EXTRA_MISOUND_EARS_RIGHT_GAINS,
+                    gains.joinToString(",")
+                )
+            context.startService(intent)
+        }
+
         fun setMiSoundVocalLevel(context: Context, level: Int) {
             val intent = Intent(context, DolbyEffectService::class.java)
                 .setAction(ACTION_SET_MISOUND_OPTIONS)
@@ -357,5 +383,7 @@ class DolbyEffectService : Service() {
         private const val EXTRA_MISOUND_HEADSET_TYPE = "misound_headset_type"
         private const val EXTRA_MISOUND_EARS_ENABLED = "misound_ears_enabled"
         private const val EXTRA_MISOUND_EARS_EXAMPLE = "misound_ears_example"
+        private const val EXTRA_MISOUND_EARS_LEFT_GAINS = "misound_ears_left_gains"
+        private const val EXTRA_MISOUND_EARS_RIGHT_GAINS = "misound_ears_right_gains"
     }
 }
