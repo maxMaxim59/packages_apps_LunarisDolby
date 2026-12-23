@@ -167,4 +167,123 @@
     <string name="batch_export_description">¿Exportar los %1$s preajustes personalizados a un solo archivo?</string>
     <string name="export_all">Exportar todo</string>
 
+    <!-- Per-app profiles / device memory -->
+    <string name="app_profile_conflict_summary">⚠ Desactivado mientras los perfiles por app están activos: entran en conflicto</string>
+    <string name="app_profile_conflict_toast">Memoria por dispositivo desactivada: incompatible con los perfiles por app</string>
+    <string name="app_profiles_filter_all">Todos (%1$d)</string>
+    <string name="app_profiles_filter_assigned">Asignados (%1$d)</string>
+    <string name="app_profiles_subtitle">Adapta los perfiles de audio automáticamente para cada app</string>
+    <string name="device_state_memory_conflict_summary">⚠ Desactivado mientras la memoria por dispositivo está activa: entran en conflicto</string>
+    <string name="device_state_memory_conflict_toast">Perfiles por app desactivados: incompatibles con la memoria por dispositivo</string>
+    <string name="device_state_memory_section_title">Memoria de dispositivo de audio</string>
+    <string name="device_state_memory_summary">Recuerda los ajustes de Dolby para cada dispositivo de audio (auriculares, altavoces, Bluetooth)</string>
+    <string name="device_state_memory_title">Memoria de audio por dispositivo</string>
+
+    <!-- Band tuner -->
+    <string name="band_tuner">Ajuste de banda</string>
+    <string name="band_tuner_decrement">−0.1 dB</string>
+    <string name="band_tuner_desc">Recorre las bandas y ajusta la ganancia en pasos de 0.1 dB</string>
+    <string name="band_tuner_increment">+0.1 dB</string>
+    <string name="band_tuner_label">Banda %1$d · %2$s</string>
+    <string name="band_tuner_next">Banda siguiente</string>
+    <string name="band_tuner_position">Banda %1$d de %2$d</string>
+    <string name="band_tuner_previous">Banda anterior</string>
+    <string name="band_tuner_reset">0 dB</string>
+
+    <!-- Dolby misc -->
+    <string name="dolby_advanced_summary">Ajusta los detalles de tu experiencia de audio</string>
+    <string name="dolby_back">Atrás</string>
+    <string name="dolby_close">Cerrar</string>
+    <string name="dolby_credits">Créditos</string>
+    <string name="dolby_disabled_advanced_summary">Activa Dolby Atmos para personalizar el ajuste de audio, el nivelador de volumen y el sonido espacial.</string>
+    <string name="dolby_disabled_title">Dolby Atmos está desactivado</string>
+    <string name="dolby_enable_action">Activar Dolby Atmos</string>
+    <string name="dolby_more_options">Más opciones</string>
+    <string name="dolby_output_headphones">Auriculares</string>
+    <string name="dolby_output_speaker">Altavoz</string>
+    <string name="dolby_profile_dynamic_summary">Se adapta automáticamente a tu audio</string>
+    <string name="dolby_refresh">Actualizar</string>
+    <string name="dolby_save_preset">Guardar preajuste</string>
+    <string name="dolby_summary">Experiencia de audio inmersiva</string>
+    <string name="dolby_surround_virtualizer">Virtualizador envolvente</string>
+    <string name="dolby_mid_enhancer">Mejorador de medios</string>
+    <string name="dolby_mid_enhancer_summary">Mejora los sonidos de frecuencia media para voces e instrumentos más claros</string>
+    <string name="dolby_mid_level">Nivel de medios</string>
+
+    <!-- Audio mode / MiSound -->
+    <string name="dolby_audio_mode_dolby">Dolby Atmos</string>
+    <string name="dolby_audio_mode_misound">Xiaomi Sound</string>
+    <string name="dolby_audio_mode_off">Desactivado (%1$s)</string>
+    <string name="dolby_audio_mode_on">Activado (%1$s)</string>
+    <string name="dolby_audio_mode_title">Efecto de sonido</string>
+    <string name="misound_3d_surround">Envolvente 3D</string>
+    <string name="misound_3d_surround_summary">Procesamiento envolvente espacial para películas y juegos</string>
+    <string name="misound_advanced_title">Xiaomi Sound avanzado</string>
+    <string name="misound_ears_band_left">Banda izquierda %1$d</string>
+    <string name="misound_ears_band_right">Banda derecha %1$d</string>
+    <string name="misound_ears_compensation">Compensación de oídos</string>
+    <string name="misound_ears_example">Ejemplo de compensación</string>
+    <string name="misound_ears_example_30">30</string>
+    <string name="misound_ears_example_30_60">30 / 60</string>
+    <string name="misound_ears_example_60">60</string>
+    <string name="misound_ears_example_default">Predeterminado</string>
+    <string name="misound_eq_band">Banda %1$d</string>
+    <string name="misound_eq_title">Ecualizador Xiaomi Sound</string>
+    <string name="misound_headset_general">General</string>
+    <string name="misound_headset_general_inear">General in-ear</string>
+    <string name="misound_headset_none">Ninguno</string>
+    <string name="misound_headset_type">Tipo de auriculares</string>
+    <string name="misound_hifi">Modo HiFi</string>
+    <string name="misound_hifi_summary">Procesamiento de alta fidelidad para auriculares</string>
+    <string name="misound_options_title">Opciones de Xiaomi Sound</string>
+    <string name="misound_scenario_movie">Película</string>
+    <string name="misound_scenario_music">Música</string>
+    <string name="misound_scenario_smart">Inteligente</string>
+    <string name="misound_scenario_title">Escenario de Xiaomi Sound</string>
+    <string name="misound_surround_level">Nivel envolvente</string>
+    <string name="misound_vocal_level">Nivel vocal</string>
+
+    <!-- AutoEQ -->
+    <string name="dolby_autoeq_active">Perfil activo</string>
+    <string name="dolby_autoeq_applied">AutoEQ aplicado para %1$s</string>
+    <string name="dolby_autoeq_clear">Borrar búsqueda</string>
+    <string name="dolby_autoeq_currently_applied">Aplicado actualmente</string>
+    <string name="dolby_autoeq_no_results">No se encontraron perfiles de auriculares coincidentes</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
+    <string name="dolby_autoeq_results_count">%1$d perfiles</string>
+    <string name="dolby_autoeq_search">Buscar</string>
+    <string name="dolby_autoeq_search_hint">Busca entre más de 8000 perfiles...</string>
+    <string name="dolby_autoeq_selected">Perfil seleccionado</string>
+    <string name="dolby_autoeq_title">Aplicar perfil AutoEQ</string>
+
+    <!-- EQ -->
+    <string name="dolby_eq_bands_count">%1$d bandas</string>
+    <string name="dolby_eq_drag_hint">Arrastra los nodos para dar forma a la ganancia (±15 dB)</string>
+    <string name="dolby_eq_readonly_hint">Cambia el modo de bandas o elige un preajuste compatible para editar</string>
+    <string name="dolby_eq_readonly_title">Respuesta de frecuencia (solo lectura)</string>
+    <string name="dolby_eq_switch_to_mode">Cambiar a %1$s</string>
+    <string name="dolby_eq_view_curve">Curva</string>
+    <string name="dolby_eq_view_sliders">Deslizadores</string>
+    <string name="dolby_equalizer_summary">Da forma a tu sonido, frecuencia a frecuencia</string>
+    <string name="dolby_ieq_balanced_summary">Mantiene graves, medios y agudos en equilibrio.</string>
+    <string name="dolby_ieq_detailed_summary">Resalta los detalles sutiles y la claridad.</string>
+    <string name="dolby_ieq_off_summary">Usa el perfil actual sin EQ inteligente.</string>
+    <string name="dolby_ieq_warm_summary">Da a tu sonido un carácter más suave y cálido.</string>
+
+    <!-- Import/export -->
+    <string name="import_export_empty_desc">Guarda una curva EQ en el Ecualizador o importa un archivo de preajuste para gestionarlo aquí.</string>
+    <string name="import_export_empty_title">Aún no hay preajustes personalizados</string>
+    <string name="import_export_subtitle">Respalda, comparte o restaura preajustes EQ personalizados</string>
+    <string name="preset_imported_named">¡Preajuste \'%1$s\' importado! (%2$s)</string>
+    <string name="preset_imported_clipboard">¡Preajuste importado desde el portapapeles! (%1$s)</string>
+    <string name="presets_exported_count">¡%1$d preajustes exportados!</string>
+    <string name="presets_imported_count">%1$d de %2$d preajustes importados</string>
+    <string name="batch_export_failed">Error en la exportación por lotes: %1$s</string>
+    <string name="batch_import_failed">Error en la importación por lotes: %1$s</string>
+    <string name="clipboard_import_failed">Error al importar desde el portapapeles: %1$s</string>
+    <string name="preset_copied_clipboard">¡Preajuste copiado al portapapeles!</string>
+    <string name="copy_failed">Error al copiar: %1$s</string>
+    <string name="share_failed">Error al compartir: %1$s</string>
+    <string name="preset_deleted_named">Preajuste \'%1$s\' eliminado</string>
+
 </resources>

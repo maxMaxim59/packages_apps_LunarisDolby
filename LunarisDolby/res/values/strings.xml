@@ -166,6 +166,17 @@
     <string name="preset_import_success">Preset imported successfully</string>
     <string name="preset_export_failed">Export failed</string>
     <string name="preset_import_failed">Import failed</string>
+    <string name="preset_imported_named">Preset \'%1$s\' imported! (%2$s)</string>
+    <string name="preset_imported_clipboard">Preset imported from clipboard! (%1$s)</string>
+    <string name="presets_exported_count">%1$d presets exported!</string>
+    <string name="presets_imported_count">Imported %1$d of %2$d presets</string>
+    <string name="batch_export_failed">Batch export failed: %1$s</string>
+    <string name="batch_import_failed">Batch import failed: %1$s</string>
+    <string name="clipboard_import_failed">Clipboard import failed: %1$s</string>
+    <string name="preset_copied_clipboard">Preset copied to clipboard!</string>
+    <string name="copy_failed">Copy failed: %1$s</string>
+    <string name="share_failed">Share failed: %1$s</string>
+    <string name="preset_deleted_named">Preset \'%1$s\' deleted</string>
 
     <!-- Notification Access -->
     <string name="notification_access_required">Notification Access Required</string>

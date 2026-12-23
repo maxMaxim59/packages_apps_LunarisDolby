@@ -829,22 +829,32 @@ fun MiSoundOptionsCard(
                 icon = Icons.Rounded.AutoAwesome,
                 shape = groupedCardShape(first = true, last = false)
             )
-            ModernSettingSlider(
-                title = stringResource(R.string.misound_surround_level),
-                value = surroundLevel,
-                onValueChange = { onSurroundLevelChange(it.roundToInt()) },
-                valueRange = 0f..100f,
-                steps = 19,
-                valueLabel = { "$it%" }
-            )
-            ModernSettingSlider(
-                title = stringResource(R.string.misound_vocal_level),
-                value = vocalLevel,
-                onValueChange = { onVocalLevelChange(it.roundToInt()) },
-                valueRange = 0f..100f,
-                steps = 19,
-                valueLabel = { "$it%" }
-            )
+            AnimatedVisibility(
+                visible = surround3dEnabled,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ModernSettingSlider(
+                        title = stringResource(R.string.misound_surround_level),
+                        value = surroundLevel,
+                        onValueChange = { onSurroundLevelChange(it.roundToInt()) },
+                        valueRange = 0f..100f,
+                        steps = 19,
+                        valueLabel = { "$it%" }
+                    )
+                    ModernSettingSlider(
+                        title = stringResource(R.string.misound_vocal_level),
+                        value = vocalLevel,
+                        onValueChange = { onVocalLevelChange(it.roundToInt()) },
+                        valueRange = 0f..100f,
+                        steps = 19,
+                        valueLabel = { "$it%" }
+                    )
+                }
+            }
         }
     }
 }
