@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -395,6 +396,9 @@ private fun MiSoundEqualizerContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            // No Scaffold/top bar on this branch, so respect the status bar
+            // inset ourselves (the Dolby branch gets it from its Scaffold).
+            .statusBarsPadding()
             .verticalScroll(scrollState)
             .padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 16.dp + bottomPadding),
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -1550,91 +1554,6 @@ fun ModernPresetSelector(
             }
         }
 
-        if (presets.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(presets, key = { "${it.name}_${it.isUserDefined}_${it.bandMode.value}" }) { preset ->
-                    val selected = preset.name == currentPreset.name
-                    val chipInteraction = remember { MutableInteractionSource() }
-                    val chipPressed by chipInteraction.collectIsPressedAsState()
-                    val chipCorner by animateDpAsState(
-                        targetValue = when {
-                            chipPressed -> 10.dp
-                            selected -> 20.dp
-                            else -> 12.dp
-                        },
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "preset_chip_corner"
-                    )
-                    val chipBg by animateColorAsState(
-                        targetValue = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
-                        },
-                        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        label = "preset_chip_bg"
-                    )
-                    val chipFg by animateColorAsState(
-                        targetValue = if (selected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        label = "preset_chip_fg"
-                    )
-
-                    Surface(
-                        selected = selected,
-                        onClick = {
-                            if (!selected) {
-                                scope.launch {
-                                    haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                                }
-                                onPresetSelected(preset)
-                            }
-                        },
-                        interactionSource = chipInteraction,
-                        modifier = Modifier.expressivePress(chipInteraction, scaleDown = 0.94f),
-                        shape = RoundedCornerShape(chipCorner),
-                        color = chipBg,
-                        contentColor = chipFg
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (selected) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            } else if (preset.isUserDefined) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                            Text(
-                                text = preset.name,
-                                style = if (selected) {
-                                    MaterialTheme.typography.labelLargeEmphasized
-                                } else {
-                                    MaterialTheme.typography.labelLarge
-                                },
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 

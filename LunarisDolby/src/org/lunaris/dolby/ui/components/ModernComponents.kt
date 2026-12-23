@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -26,17 +27,22 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -48,6 +54,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Info
@@ -648,28 +655,107 @@ fun AudioModeSelector(
         icon = Icons.Rounded.GraphicEq,
         modifier = modifier
     ) {
+        // Sliding segmented pill, like the reference design: one pill
+        // glides between the two engine halves instead of two fixed tiles.
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val segmentWidth = maxWidth / 2
+            val segmentOffset by animateDpAsState(
+                targetValue = if (mode == AudioMode.DOLBY) 0.dp else segmentWidth,
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                label = "audio_mode_slide"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .offset(x = segmentOffset)
+                        .width(segmentWidth)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .selectableGroup()
+                ) {
+                    AudioModeSegment(
+                        title = stringResource(R.string.dolby_audio_mode_dolby),
+                        icon = Icons.Rounded.AutoAwesome,
+                        selected = mode == AudioMode.DOLBY,
+                        onClick = { onModeChange(AudioMode.DOLBY) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                    AudioModeSegment(
+                        title = stringResource(R.string.dolby_audio_mode_misound),
+                        icon = Icons.Rounded.GraphicEq,
+                        selected = mode == AudioMode.MISOUND,
+                        onClick = { onModeChange(AudioMode.MISOUND) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioModeSegment(
+    title: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "audio_mode_segment_content"
+    )
+
+    Box(
+        modifier = modifier
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+        contentAlignment = Alignment.Center
+    ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AudioModeTile(
-                mode = AudioMode.DOLBY,
-                selected = mode == AudioMode.DOLBY,
-                title = stringResource(R.string.dolby_audio_mode_dolby),
-                icon = Icons.Rounded.AutoAwesome,
-                onClick = { onModeChange(AudioMode.DOLBY) },
-                modifier = Modifier.weight(1f)
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
             )
-            AudioModeTile(
-                mode = AudioMode.MISOUND,
-                selected = mode == AudioMode.MISOUND,
-                title = stringResource(R.string.dolby_audio_mode_misound),
-                icon = Icons.Rounded.GraphicEq,
-                onClick = { onModeChange(AudioMode.MISOUND) },
-                modifier = Modifier.weight(1f)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }
@@ -682,7 +768,7 @@ fun MiSoundScenarioSelector(
 ) {
     ModernSettingsCard(
         title = stringResource(R.string.misound_scenario_title),
-        icon = Icons.Rounded.GraphicEq,
+        icon = Icons.Rounded.Headphones,
         modifier = modifier
     ) {
         Row(
@@ -842,6 +928,10 @@ fun MiSoundAdvancedCard(
     }
 }
 
+/**
+ * Mirrors Dolby's ProfileTile: icon in a rounded box top-left, circular
+ * selection mark top-right, label at the bottom.
+ */
 @Composable
 private fun MiSoundScenarioTile(
     title: String,
@@ -850,84 +940,115 @@ private fun MiSoundScenarioTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.semantics { role = Role.RadioButton },
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+    val colors = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scaleState = animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "misound_scenario_press"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = when {
+            pressed -> 14.dp
+            selected -> 28.dp
+            else -> 20.dp
         },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onPrimary
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "misound_scenario_corner"
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) colors.primary else colors.surfaceContainerHigh,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "misound_scenario_container"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) colors.onPrimary else colors.onSurface,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "misound_scenario_content"
+    )
+    val iconBgColor by animateColorAsState(
+        targetValue = if (selected) {
+            colors.onPrimary.copy(alpha = 0.18f)
         } else {
-            MaterialTheme.colorScheme.onSurface
-        }
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(icon, contentDescription = null)
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = null)
-            }
-        }
-    }
-}
+            colors.surfaceContainerHighest
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "misound_scenario_icon_bg"
+    )
+    val iconTintColor by animateColorAsState(
+        targetValue = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "misound_scenario_icon_tint"
+    )
 
-@Composable
-private fun AudioModeTile(
-    mode: AudioMode,
-    selected: Boolean,
-    title: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier.semantics { role = Role.RadioButton },
-        shape = RoundedCornerShape(24.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
+        modifier = modifier
+            .graphicsLayer {
+                val scale = scaleState.value
+                scaleX = scale
+                scaleY = scale
+            }
+            .semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(cornerRadius),
+        color = containerColor,
+        contentColor = contentColor,
+        interactionSource = interactionSource
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .heightIn(min = 104.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(icon, contentDescription = null)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLargeEmphasized,
-                    modifier = Modifier.weight(1f)
-                )
-                if (selected) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                Surface(
+                    modifier = Modifier.size(38.dp),
+                    shape = RoundedCornerShape(13.dp),
+                    color = iconBgColor,
+                    contentColor = iconTintColor
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+                    }
+                }
+                Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = selected,
+                        enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                            fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                        exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .padding(3.dp)
+                            )
+                        }
+                    }
                 }
             }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
